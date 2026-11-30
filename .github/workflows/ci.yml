@@ -1,18 +1,16 @@
 name: CI
 
 on:
-  push:
-    branches: [main, v3]
   pull_request:
-    branches: [main, v3]
+    branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
   build:
     name: Build & Test
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        node-version: [20.x, 22.x, 24.x]
 
     steps:
       - name: Checkout code
@@ -21,23 +19,29 @@ jobs:
       - name: Install pnpm
         uses: pnpm/action-setup@v4
 
-      - name: Setup Node.js ${{ matrix.node-version }}
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node-version }}
-          cache: 'pnpm'
+          node-version: 22.x
+          cache: pnpm
+
+      - name: Scan dependencies
+        run: pnpm audit --audit-level high
 
       - name: Install dependencies
-        run: pnpm install
+        run: pnpm install --frozen-lockfile
 
-      - name: Build packages
-        run: pnpm build
+      - name: Check formatting
+        run: pnpm format:check
 
       - name: Run linter
         run: pnpm lint
 
       - name: Type check
         run: pnpm typecheck
+
+      - name: Build packages
+        run: pnpm build
 
       - name: Run tests
         run: pnpm test

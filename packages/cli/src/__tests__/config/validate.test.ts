@@ -34,6 +34,39 @@ describe('validateConfig', () => {
     })
   })
 
+  describe('SES credential validation', () => {
+    const awsKeyId = 'AKIAIOSFODNN7EXAMPLE'
+    const awsAccessKey = 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY'
+
+    it('accepts any credential pair when not running secure', () => {
+      const config = createConfig({ sesKeyId: 'maildev', sesAccessKey: 'maildev' })
+      expect(validateConfig(config).valid).toBe(true)
+    })
+
+    it('requires both SES credential values', () => {
+      const result = validateConfig(createConfig({ sesKeyId: awsKeyId }))
+      expect(result.valid).toBe(false)
+      expect(result.errors.map((error) => error.field)).toContain('sesAccessKey')
+    })
+
+    it('requires AWS format when outgoingSecure is enabled', () => {
+      const result = validateConfig(
+        createConfig({ outgoingSecure: true, sesKeyId: 'maildev', sesAccessKey: 'maildev' })
+      )
+      expect(result.valid).toBe(false)
+      expect(result.errors.map((error) => error.field)).toEqual(
+        expect.arrayContaining(['sesKeyId', 'sesAccessKey'])
+      )
+    })
+
+    it('accepts AWS format when outgoingSecure is enabled', () => {
+      const result = validateConfig(
+        createConfig({ outgoingSecure: true, sesKeyId: awsKeyId, sesAccessKey: awsAccessKey })
+      )
+      expect(result.valid).toBe(true)
+    })
+  })
+
   describe('port validation', () => {
     it('should reject invalid SMTP port (too low)', () => {
       const config = createConfig({ smtp: 0 })

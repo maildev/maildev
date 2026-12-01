@@ -27,6 +27,8 @@ export interface APIServerOptions {
   smtp?: SMTPServer
   /** Authentication configuration */
   auth?: AuthConfig
+  /** Amazon SES emulation configuration */
+  ses?: SESConfig
   /** CORS configuration */
   cors?: CorsConfig
   /** Enable logging */
@@ -60,6 +62,30 @@ export interface AuthConfig {
   user?: string
   /** Password for basic auth */
   pass?: string
+}
+
+/**
+ * Amazon SES emulation configuration
+ */
+export interface SESConfig {
+  /**
+   * When set, SES requests must be signed with this access key id.
+   *
+   * This keeps real AWS credentials from silently being used against a shared
+   * MailDev. Without it the SES endpoints accept any (or no) credentials, which
+   * is the convenient default for local development.
+   */
+  credentials?: SESCredentials
+}
+
+/**
+ * Credentials the SES endpoints accept
+ */
+export interface SESCredentials {
+  /** Access key id clients must use, in AWS format (AKIA...) */
+  keyId: string
+  /** Secret access key clients sign with */
+  accessKey: string
 }
 
 /**

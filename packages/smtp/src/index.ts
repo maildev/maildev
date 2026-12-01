@@ -48,6 +48,7 @@ export type {
   SMTPSession,
   EnvelopeAddress,
   StoredEnvelope,
+  IncomingMessage,
   ParsedEmail,
   ParsedAttachment,
   TransformedAttachment,

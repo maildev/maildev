@@ -87,6 +87,15 @@ describe('loadEnvConfig', () => {
     expect(config.outgoingPass).toBe('relay_pass')
   })
 
+  it('should load SES credential env vars', () => {
+    process.env.MAILDEV_SES_KEY_ID = 'AKIAIOSFODNN7EXAMPLE'
+    process.env.MAILDEV_SES_ACCESS_KEY = 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY'
+
+    const config = loadEnvConfig()
+    expect(config.sesKeyId).toBe('AKIAIOSFODNN7EXAMPLE')
+    expect(config.sesAccessKey).toBe('wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY')
+  })
+
   it('should load MAILDEV_MAIL_DIRECTORY', () => {
     process.env.MAILDEV_MAIL_DIRECTORY = '/var/mail'
 

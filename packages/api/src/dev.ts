@@ -18,9 +18,19 @@ const API_PORT = parseInt(process.env.API_PORT ?? '1080', 10)
 const API_HOST = process.env.API_HOST ?? '0.0.0.0'
 const MAIL_DIR = process.env.MAIL_DIR ?? join(tmpdir(), 'maildev-dev')
 const MAX_EMAILS = parseInt(process.env.MAX_EMAILS ?? '0', 10)
+// SES credentials are optional; when set the SES endpoints require them.
+const SES_KEY_ID = process.env.MAILDEV_SES_KEY_ID
+const SES_ACCESS_KEY = process.env.MAILDEV_SES_ACCESS_KEY
 
 async function main() {
   console.log('Starting MailDev development server...\n')
+
+  if (Boolean(SES_KEY_ID) !== Boolean(SES_ACCESS_KEY)) {
+    console.error(
+      'MAILDEV_SES_KEY_ID and MAILDEV_SES_ACCESS_KEY must be set together (or both left unset).'
+    )
+    process.exit(1)
+  }
 
   // Ensure mail directory exists
   mkdirSync(MAIL_DIR, { recursive: true })
@@ -55,12 +65,20 @@ async function main() {
     storage,
     smtp,
     mcp: { enabled: true },
+    ...(SES_KEY_ID && SES_ACCESS_KEY
+      ? { ses: { credentials: { keyId: SES_KEY_ID, accessKey: SES_ACCESS_KEY } } }
+      : {}),
   })
 
   await api.start()
   console.log(`  API server listening on http://localhost:${API_PORT}`)
   console.log(`  WebSocket available at ws://localhost:${API_PORT}/socket.io`)
-  console.log(`  MCP server available at http://localhost:${API_PORT}/mcp\n`)
+  console.log(`  MCP server available at http://localhost:${API_PORT}/mcp`)
+  console.log(
+    `  SES endpoint at http://localhost:${API_PORT}/ses` +
+      (SES_KEY_ID ? ' (access key id required)' : '')
+  )
+  console.log('')
 
   console.log('Ready to receive emails!')
   console.log(`  Send test emails to: localhost:${SMTP_PORT}`)

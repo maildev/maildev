@@ -30,6 +30,7 @@ import type {
   SummaryQuery,
   SummaryResponse,
 } from './types.js'
+import { registerSESRoutes } from './ses.js'
 import { VERSION } from './index.js'
 
 const DEFAULT_PORT = 1080
@@ -585,6 +586,14 @@ export class APIServer extends EventEmitter {
         }
       }
     )
+
+    // Amazon SES emulation. The AWS SDKs post to the endpoint root, so this
+    // lives at the base path rather than under /api.
+    registerSESRoutes(this.app, {
+      basePath,
+      getSMTPServer: () => this.smtp,
+      ...(this.options.ses?.credentials ? { credentials: this.options.ses.credentials } : {}),
+    })
 
     // Reload emails from directory
     this.app.get(`${apiPath}/reloadMailsFromDirectory`, async (_request, reply) => {

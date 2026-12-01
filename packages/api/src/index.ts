@@ -17,6 +17,8 @@ export type {
   APIServerOptions,
   AuthConfig,
   CorsConfig,
+  SESConfig,
+  SESCredentials,
   EmailQuery,
   ConfigResponse,
   APIServerEvents,

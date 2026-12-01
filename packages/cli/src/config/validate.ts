@@ -24,6 +24,11 @@ export interface ValidationResult {
 const MIN_PORT = 1
 const MAX_PORT = 65535
 
+/** AWS access key ids look like AKIA followed by 16 uppercase alphanumerics */
+const AWS_ACCESS_KEY_ID_PATTERN = /^AKIA[0-9A-Z]{16}$/
+/** AWS secret access keys are 40 base64 characters */
+const AWS_SECRET_ACCESS_KEY_PATTERN = /^[A-Za-z0-9/+=]{40}$/
+
 /**
  * Validate port number
  */
@@ -167,6 +172,38 @@ export function validateConfig(config: MailDevConfig): ValidationResult {
       field: 'outgoing',
       message: 'Both outgoingUser and outgoingPass are required for relay authentication',
     })
+  }
+
+  // Validate SES emulation credentials
+  if (config.sesKeyId && !config.sesAccessKey) {
+    errors.push({
+      field: 'sesAccessKey',
+      message: 'sesAccessKey is required when sesKeyId is set',
+    })
+  }
+  if (config.sesAccessKey && !config.sesKeyId) {
+    errors.push({
+      field: 'sesKeyId',
+      message: 'sesKeyId is required when sesAccessKey is set',
+    })
+  }
+  // A secure setup is the one where the SES endpoint is shared, so require
+  // realistic AWS-format values there instead of accepting "maildev"/"maildev".
+  if (config.outgoingSecure && config.sesKeyId && config.sesAccessKey) {
+    if (!AWS_ACCESS_KEY_ID_PATTERN.test(config.sesKeyId)) {
+      errors.push({
+        field: 'sesKeyId',
+        message:
+          'sesKeyId must look like an AWS access key id (AKIA followed by 16 uppercase letters or digits) when outgoingSecure is enabled',
+      })
+    }
+    if (!AWS_SECRET_ACCESS_KEY_PATTERN.test(config.sesAccessKey)) {
+      errors.push({
+        field: 'sesAccessKey',
+        message:
+          'sesAccessKey must look like an AWS secret access key (40 base64 characters) when outgoingSecure is enabled',
+      })
+    }
   }
 
   // Validate storage limit

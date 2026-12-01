@@ -22,6 +22,7 @@ import { RelayClient } from './relay.js'
 import type {
   SMTPServerOptions,
   StoredEnvelope,
+  IncomingMessage,
   ParsedEmail,
   ParsedAttachment,
   HideableExtension,
@@ -591,11 +592,59 @@ export class SMTPServer extends EventEmitter {
   }
 
   /**
-   * Process an incoming email
+   * Accept a message from a non-SMTP source, such as the API's SES emulation.
+   *
+   * The message goes through exactly the same parse, attachment and storage
+   * path as mail received over SMTP, so it shows up in the inbox like any
+   * other message and `new`/auto-relay behave the same way.
+   *
+   * @param source - Raw RFC 822 message
+   * @param envelope - SMTP envelope the message arrived with
+   * @returns The ID the message was stored under
+   */
+  async receiveEmail(source: Readable, envelope: IncomingMessage): Promise<string> {
+    const storedEnvelope: StoredEnvelope = {
+      from: envelope.from ? { address: envelope.from } : false,
+      to: envelope.to.map((address) => ({ address })),
+      host: envelope.host ?? 'api',
+      remoteAddress: envelope.remoteAddress ?? 'api',
+    }
+
+    return this.storeIncomingEmail(source, storedEnvelope)
+  }
+
+  /**
+   * Process an incoming email received over SMTP
    */
   private async processIncomingEmail(
     stream: Readable,
     session: SMTPServerSession
+  ): Promise<string> {
+    // Build envelope from session - convert smtp-server types to our types
+    const sessionMailFrom = session.envelope.mailFrom
+    const sessionRcptTo = session.envelope.rcptTo
+
+    const envelope: StoredEnvelope = {
+      from: sessionMailFrom
+        ? { address: sessionMailFrom.address, args: sessionMailFrom.args as Record<string, string | boolean> | false }
+        : false,
+      to: (sessionRcptTo || []).map((addr) => ({
+        address: addr.address,
+        args: addr.args as Record<string, string | boolean> | false,
+      })),
+      host: session.hostNameAppearsAs,
+      remoteAddress: session.remoteAddress,
+    }
+
+    return this.storeIncomingEmail(stream, envelope)
+  }
+
+  /**
+   * Parse a message stream and save it, whatever transport delivered it
+   */
+  private async storeIncomingEmail(
+    stream: Readable,
+    envelope: StoredEnvelope
   ): Promise<string> {
     const id = makeId()
     const emlPath = join(this.mailDir, `${id}.eml`)
@@ -641,22 +690,6 @@ export class SMTPServer extends EventEmitter {
     // Save attachments
     if (parsed.attachments && parsed.attachments.length > 0) {
       await this.saveAttachments(id, parsed.attachments)
-    }
-
-    // Build envelope from session - convert smtp-server types to our types
-    const sessionMailFrom = session.envelope.mailFrom
-    const sessionRcptTo = session.envelope.rcptTo
-
-    const envelope: StoredEnvelope = {
-      from: sessionMailFrom
-        ? { address: sessionMailFrom.address, args: sessionMailFrom.args as Record<string, string | boolean> | false }
-        : false,
-      to: (sessionRcptTo || []).map((addr) => ({
-        address: addr.address,
-        args: addr.args as Record<string, string | boolean> | false,
-      })),
-      host: session.hostNameAppearsAs,
-      remoteAddress: session.remoteAddress,
     }
 
     // Save email to storage

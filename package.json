@@ -38,12 +38,15 @@
     "version": "./scripts/with-env.sh changeset version",
     "release": "turbo run build && changeset publish && git push --follow-tags",
     "send-test-emails": "node ./scripts/send.js",
+    "ses-check": "node ./scripts/ses-check.mjs",
     "docker-build": "./scripts/dockerBuild.sh",
     "docker-run": "docker run --rm -p 1080:1080 -p 1025:1025 maildev/maildev:$(scripts/dockerVersion.sh)",
     "docker-push": "./scripts/dockerPush.sh"
   },
   "license": "MIT",
   "devDependencies": {
+    "@aws-sdk/client-ses": "^3.1182.0",
+    "@aws-sdk/client-sesv2": "^3.1182.0",
     "@changesets/changelog-github": "^1.0.0",
     "@changesets/cli": "^2.27.11",
     "@eslint/js": "^9.18.0",

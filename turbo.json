@@ -1,5 +1,14 @@
 {
   "$schema": "https://turbo.build/schema.json",
+  "globalEnv": [
+    "API_HOST",
+    "API_PORT",
+    "SMTP_PORT",
+    "MAIL_DIR",
+    "MAX_EMAILS",
+    "MAILDEV_SES_KEY_ID",
+    "MAILDEV_SES_ACCESS_KEY"
+  ],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],

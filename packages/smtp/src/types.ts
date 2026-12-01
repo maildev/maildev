@@ -123,6 +123,20 @@ export interface StoredEnvelope {
 }
 
 /**
+ * Envelope for a message accepted from a non-SMTP source
+ */
+export interface IncomingMessage {
+  /** Envelope sender, or null/undefined for a bounce-style message with no sender */
+  from?: string | null
+  /** Envelope recipients */
+  to: string[]
+  /** Host name of the submitting client, recorded with the email */
+  host?: string
+  /** Address of the submitting client, recorded with the email */
+  remoteAddress?: string
+}
+
+/**
  * Parsed email structure from mailparser
  */
 export interface ParsedEmail {

@@ -35,6 +35,10 @@ const ENV_MAPPING: Record<string, keyof PartialMailDevConfig> = {
   MAILDEV_AUTO_RELAY: 'autoRelay',
   MAILDEV_AUTO_RELAY_RULES: 'autoRelayRules',
 
+  // Amazon SES emulation
+  MAILDEV_SES_KEY_ID: 'sesKeyId',
+  MAILDEV_SES_ACCESS_KEY: 'sesAccessKey',
+
   // Storage
   MAILDEV_MAIL_DIRECTORY: 'mailDirectory',
   MAILDEV_MAX_EMAILS: 'maxEmails',

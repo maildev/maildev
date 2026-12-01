@@ -46,10 +46,20 @@ Send a test email to verify things work:
 node scripts/send.js
 ```
 
-Override ports/host via env vars (read in `packages/api/src/dev.ts`):
+Override ports/host via env vars (read in `packages/api/src/dev.ts`). The Vite
+dev proxy follows `API_PORT`/`API_HOST`, so the UI keeps working on the
+alternate port:
 
 ```bash
 SMTP_PORT=2525 API_PORT=8080 API_HOST=127.0.0.1 pnpm dev
+```
+
+Use this when something already holds the defaults and `pnpm dev` fails with
+`EADDRINUSE` on 1025 or 1080 — for example a MailDev container or another dev
+server. See what is holding a port with:
+
+```bash
+ss -ltnp | grep -E ':(1025|1080)\b'
 ```
 
 Run the built CLI binary instead of the dev server:

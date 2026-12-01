@@ -161,6 +161,14 @@ export class Orchestrator {
       if (webAuth) {
         apiOptions.auth = webAuth
       }
+      if (this.config.sesKeyId && this.config.sesAccessKey) {
+        apiOptions.ses = {
+          credentials: {
+            keyId: this.config.sesKeyId,
+            accessKey: this.config.sesAccessKey,
+          },
+        }
+      }
       if (this.config.verbose !== undefined) {
         apiOptions.logger = this.config.verbose
       }

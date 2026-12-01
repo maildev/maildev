@@ -226,6 +226,18 @@ export interface MailDevConfig {
   outgoingSecure?: boolean
 
   /**
+   * Amazon SES access key id the SES endpoints accept
+   * Env: MAILDEV_SES_KEY_ID
+   */
+  sesKeyId?: string
+
+  /**
+   * Amazon SES secret access key clients sign with
+   * Env: MAILDEV_SES_ACCESS_KEY
+   */
+  sesAccessKey?: string
+
+  /**
    * Enable auto-relay mode
    * CLI: --auto-relay [email]
    * If email provided, all emails relay to that address

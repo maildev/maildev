@@ -18,6 +18,10 @@ jobs:
     name: Build & Test
     runs-on: ubuntu-latest
 
+    defaults:
+      run:
+        shell: bash .github/scripts/capture-log.sh {0}
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -34,30 +38,44 @@ jobs:
           node-version: 22.x
           cache: pnpm
 
-      - name: Scan dependencies
+      - name: &audit Scan dependencies
+        env:
+          CI_LOG_NAME: *audit
         run: pnpm audit --audit-level high
 
-      - name: Install dependencies
+      - name: &install Install dependencies
+        env:
+          CI_LOG_NAME: *install
         if: ${{ !cancelled() }}
         run: pnpm install --frozen-lockfile
 
-      - name: Check formatting
+      - name: &format Check formatting
+        env:
+          CI_LOG_NAME: *format
         if: ${{ !cancelled() }}
         run: pnpm format:check
 
-      - name: Run linter
+      - name: &lint Run linter
+        env:
+          CI_LOG_NAME: *lint
         if: ${{ !cancelled() }}
         run: pnpm lint
 
-      - name: Type check
+      - name: &types Type check
+        env:
+          CI_LOG_NAME: *types
         if: ${{ !cancelled() }}
         run: pnpm typecheck
 
-      - name: Build packages
+      - name: &build Build packages
+        env:
+          CI_LOG_NAME: *build
         if: ${{ !cancelled() }}
         run: pnpm build
 
-      - name: Run tests
+      - name: &tests Run tests
+        env:
+          CI_LOG_NAME: *tests
         if: ${{ !cancelled() }}
         run: pnpm test
 

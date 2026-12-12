@@ -1,3 +1,5 @@
+const { escapeHtml, logRows } = require('./ci-logs.cjs')
+const { env } = require('node:process')
 const { setTimeout: sleep } = require('node:timers/promises')
 const marker = '<!-- ci-pipeline-report -->'
 const labels = {
@@ -15,25 +17,28 @@ function duration(start, end) {
 }
 
 function render(job, report, status, sha, lastSetup) {
-  const rows = []
   const setupEnd = job.steps.findIndex((step) => step.name === lastSetup)
   if (setupEnd < 0) throw new Error('Missing setup boundary in GitHub job steps')
-  for (const step of job.steps.slice(setupEnd + 1)) {
-    if (step.number >= report.number) break
-    const name = step.name.replaceAll('|', '\\|').replace(/[\r\n]+/g, ' ')
-    const elapsed =
-      step.conclusion === 'skipped' ? '—' : duration(step.started_at, step.completed_at)
-    rows.push(`| ${name} | ${labels[step.conclusion] ?? step.conclusion ?? '—'} | ${elapsed} |`)
-  }
-  return [
+  const steps = job.steps.slice(setupEnd + 1).filter((step) => step.number < report.number)
+  const header = [
     marker,
     '### CI Report',
     `**${labels[status]}** · \`${sha.slice(0, 7)}\` · ${duration(job.started_at, report.started_at)} · [${job.name}](${job.html_url})`,
     '',
-    '| Step | Status | Duration |',
-    '| --- | --- | ---: |',
-    ...rows,
+    '<table><thead><tr><th>Step</th><th>Status</th><th>Duration</th></tr></thead><tbody>',
   ].join('\n')
+  function table(logs) {
+    const rows = steps.map((step, i) => {
+      const name = escapeHtml(step.name.replace(/[\r\n]+/g, ' '))
+      const elapsed =
+        step.conclusion === 'skipped' ? '—' : duration(step.started_at, step.completed_at)
+      const label = labels[step.conclusion] ?? escapeHtml(step.conclusion ?? '—')
+      return `<tr><td><details><summary>${name}</summary><pre><code>${logs[i] ?? ''}</code></pre></details></td><td>${label}</td><td>${escapeHtml(elapsed)}</td></tr>`
+    })
+    return [header, ...rows, '</tbody></table>'].join('\n')
+  }
+  const budget = 64000 - table([]).length
+  return table(logRows(steps, env.RUNNER_TEMP, budget))
 }
 
 module.exports = async function report({ github, context, status, lastSetup, reportStep }) {

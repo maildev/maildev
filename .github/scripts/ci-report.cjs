@@ -20,25 +20,27 @@ function render(job, report, status, sha, lastSetup) {
   const setupEnd = job.steps.findIndex((step) => step.name === lastSetup)
   if (setupEnd < 0) throw new Error('Missing setup boundary in GitHub job steps')
   const steps = job.steps.slice(setupEnd + 1).filter((step) => step.number < report.number)
+  const passed = steps.filter((step) => step.conclusion === 'success').length
   const header = [
     marker,
-    '### CI Report',
-    `**${labels[status]}** · \`${sha.slice(0, 7)}\` · ${duration(job.started_at, report.started_at)} · [${job.name}](${job.html_url})`,
-    '',
-    '<table><thead><tr><th>Step</th><th>Status</th><th>Duration</th></tr></thead><tbody>',
+    '### 🤖 CI Report',
+    `**${labels[status]}** · \`${sha.slice(0, 7)}\` · ⏱️ ${duration(job.started_at, report.started_at)} · ${passed}/${steps.length} passed · [${job.name}](${job.html_url})`,
   ].join('\n')
-  function table(logs) {
+  function sections(logs) {
     const rows = steps.map((step, i) => {
       const name = escapeHtml(step.name.replace(/[\r\n]+/g, ' '))
       const elapsed =
         step.conclusion === 'skipped' ? '—' : duration(step.started_at, step.completed_at)
-      const label = labels[step.conclusion] ?? escapeHtml(step.conclusion ?? '—')
-      return `<tr><td><details><summary>${name}</summary><pre><code>${logs[i] ?? ''}</code></pre></details></td><td>${label}</td><td>${escapeHtml(elapsed)}</td></tr>`
+      const icon = labels[step.conclusion]?.split(' ')[0] ?? '❔'
+      return `<details>
+<summary>${icon} <strong>${name}</strong> · ${escapeHtml(elapsed)}</summary>
+<pre><code>${logs[i] ?? ''}</code></pre>
+</details>`
     })
-    return [header, ...rows, '</tbody></table>'].join('\n')
+    return [header, ...rows].join('\n\n')
   }
-  const budget = 64000 - table([]).length
-  return table(logRows(steps, env.RUNNER_TEMP, budget))
+  const budget = 64000 - sections([]).length
+  return sections(logRows(steps, env.RUNNER_TEMP, budget))
 }
 
 module.exports = async function report({ github, context, status, lastSetup, reportStep }) {

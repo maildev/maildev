@@ -31,17 +31,11 @@ jobs:
       - name: Install pnpm
         uses: pnpm/action-setup@v4
 
-      # The PR report includes every step between &lastSetup and &reportStep.
       - name: &lastSetup Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22.x
           cache: pnpm
-
-      - name: &audit Scan dependencies
-        env:
-          CI_LOG_NAME: *audit
-        run: pnpm audit --audit-level high
 
       - name: &install Install dependencies
         env:

@@ -4,7 +4,13 @@ on:
   pull_request:
     branches: [main]
 
+concurrency:
+  group: ci-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 permissions:
+  actions: read
+  pull-requests: write
   contents: read
 
 jobs:
@@ -15,6 +21,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Install pnpm
         uses: pnpm/action-setup@v4
@@ -29,19 +37,33 @@ jobs:
         run: pnpm audit --audit-level high
 
       - name: Install dependencies
+        if: ${{ !cancelled() }}
         run: pnpm install --frozen-lockfile
 
       - name: Check formatting
+        if: ${{ !cancelled() }}
         run: pnpm format:check
 
       - name: Run linter
+        if: ${{ !cancelled() }}
         run: pnpm lint
 
       - name: Type check
+        if: ${{ !cancelled() }}
         run: pnpm typecheck
 
       - name: Build packages
+        if: ${{ !cancelled() }}
         run: pnpm build
 
       - name: Run tests
+        if: ${{ !cancelled() }}
         run: pnpm test
+
+      - name: Update PR report
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await require('./.github/scripts/ci-report.cjs')({ github, context, status: '${{ job.status }}' })

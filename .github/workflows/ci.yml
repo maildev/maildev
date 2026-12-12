@@ -27,7 +27,8 @@ jobs:
       - name: Install pnpm
         uses: pnpm/action-setup@v4
 
-      - name: Setup Node.js
+      # The PR report includes every step between &lastSetup and &reportStep.
+      - name: &lastSetup Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22.x
@@ -60,10 +61,16 @@ jobs:
         if: ${{ !cancelled() }}
         run: pnpm test
 
-      - name: Update PR report
+      - name: &reportStep Update PR report
         if: ${{ !cancelled() }}
         continue-on-error: true
         uses: actions/github-script@v7
+        env:
+          LAST_SETUP: *lastSetup
+          REPORT_STEP: *reportStep
         with:
           script: |
-            await require('./.github/scripts/ci-report.cjs')({ github, context, status: '${{ job.status }}' })
+            await require('./.github/scripts/ci-report.cjs')({
+              github, context, status: '${{ job.status }}',
+              lastSetup: process.env.LAST_SETUP, reportStep: process.env.REPORT_STEP
+            })

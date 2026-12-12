@@ -14,11 +14,12 @@ function duration(start, end) {
   return seconds < 60 ? seconds + 's' : Math.floor(seconds / 60) + 'm ' + (seconds % 60) + 's'
 }
 
-function render(job, report, status, sha) {
+function render(job, report, status, sha, lastSetup) {
   const rows = []
-  for (const step of job.steps) {
+  const setupEnd = job.steps.findIndex((step) => step.name === lastSetup)
+  if (setupEnd < 0) throw new Error('Missing setup boundary in GitHub job steps')
+  for (const step of job.steps.slice(setupEnd + 1)) {
     if (step.number >= report.number) break
-    if (step.name === 'Set up job') continue
     const name = step.name.replaceAll('|', '\\|').replace(/[\r\n]+/g, ' ')
     const elapsed =
       step.conclusion === 'skipped' ? '—' : duration(step.started_at, step.completed_at)
@@ -35,7 +36,7 @@ function render(job, report, status, sha) {
   ].join('\n')
 }
 
-module.exports = async function report({ github, context, status }) {
+module.exports = async function report({ github, context, status, lastSetup, reportStep }) {
   const { repo, runId } = context
   const pr = context.payload.pull_request
   const { issues, pulls, actions } = github.rest
@@ -48,10 +49,11 @@ module.exports = async function report({ github, context, status }) {
       run_id: runId,
       filter: 'latest',
     })
-    const job = data.jobs.find((job) => job.name === 'Build & Test')
-    const report = job?.steps?.find((step) => step.name === 'Update PR report')
-    if (report?.status === 'in_progress') {
-      body = render(job, report, status, pr.head.sha)
+    const isReporting = (step) => step.status === 'in_progress' && step.name === reportStep
+    const job = data.jobs.find((job) => job.steps?.some(isReporting))
+    const report = job?.steps.find(isReporting)
+    if (report) {
+      body = render(job, report, status, pr.head.sha, lastSetup)
       break
     }
   }

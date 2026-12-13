@@ -82,7 +82,9 @@ describe('resolveHealthcheck', () => {
   })
 
   it('honors the configured web port and base path', () => {
-    expect(resolveHealthcheck({ MAILDEV_WEB_PORT: '8080', MAILDEV_BASE_PATHNAME: '/mail/' })).toEqual({
+    expect(
+      resolveHealthcheck({ MAILDEV_WEB_PORT: '8080', MAILDEV_BASE_PATHNAME: '/mail/' })
+    ).toEqual({
       mode: 'web',
       host: '127.0.0.1',
       port: 8080,
@@ -92,7 +94,10 @@ describe('resolveHealthcheck', () => {
   })
 
   it('probes over HTTPS when MAILDEV_HTTPS is set', () => {
-    expect(resolveHealthcheck({ MAILDEV_HTTPS: 'true' })).toMatchObject({ mode: 'web', secure: true })
+    expect(resolveHealthcheck({ MAILDEV_HTTPS: 'true' })).toMatchObject({
+      mode: 'web',
+      secure: true,
+    })
     expect(resolveHealthcheck({ MAILDEV_HTTPS: '1' }).secure).toBe(true)
   })
 
@@ -144,13 +149,17 @@ describe('runHealthcheck (integration)', () => {
       res.end()
     })
     const port = await listen(server)
-    expect(await runHealthcheck({ MAILDEV_WEB_PORT: String(port), MAILDEV_HTTPS: 'true' })).toBe(true)
+    expect(await runHealthcheck({ MAILDEV_WEB_PORT: String(port), MAILDEV_HTTPS: 'true' })).toBe(
+      true
+    )
   })
 
   it('returns false when probing HTTPS but the server only speaks HTTP', async () => {
     const server = http.createServer((_req, res) => res.end())
     const port = await listen(server)
-    expect(await runHealthcheck({ MAILDEV_WEB_PORT: String(port), MAILDEV_HTTPS: 'true' })).toBe(false)
+    expect(await runHealthcheck({ MAILDEV_WEB_PORT: String(port), MAILDEV_HTTPS: 'true' })).toBe(
+      false
+    )
   })
 
   it('returns true when the SMTP port accepts a connection (web disabled)', async () => {

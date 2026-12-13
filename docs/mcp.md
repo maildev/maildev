@@ -48,11 +48,11 @@ maildev-mcp
 It connects to a running MailDev instance over the REST API. Configure it with
 flags or environment variables:
 
-| Flag             | Env var            | Default                 | Description                       |
-| ---------------- | ------------------ | ----------------------- | --------------------------------- |
-| `-u, --url`      | `MAILDEV_API_URL`  | `http://localhost:1080` | MailDev REST API base URL         |
-| `-k, --api-key`  | `MAILDEV_API_KEY`  | _(none)_                | API key, if authentication is on  |
-| _(none)_         | `MAILDEV_WEB_URL`  | derived from API URL    | Web UI base URL for email deep links |
+| Flag            | Env var           | Default                 | Description                          |
+| --------------- | ----------------- | ----------------------- | ------------------------------------ |
+| `-u, --url`     | `MAILDEV_API_URL` | `http://localhost:1080` | MailDev REST API base URL            |
+| `-k, --api-key` | `MAILDEV_API_KEY` | _(none)_                | API key, if authentication is on     |
+| _(none)_        | `MAILDEV_WEB_URL` | derived from API URL    | Web UI base URL for email deep links |
 
 ```bash
 MAILDEV_API_URL=http://localhost:1080 maildev-mcp
@@ -149,17 +149,17 @@ from `MAILDEV_API_URL` and can be overridden with `MAILDEV_WEB_URL`.
 
 Search emails with flexible filters. All parameters are optional.
 
-| Parameter       | Type    | Description                                            |
-| --------------- | ------- | ------------------------------------------------------ |
-| `query`         | string  | Text search across subject, from, to, and body         |
-| `from`          | string  | Filter by sender email address                         |
-| `to`            | string  | Filter by recipient email address                      |
-| `subject`       | string  | Filter by subject line                                 |
-| `hasAttachment` | boolean | Filter emails with/without attachments                 |
-| `isUnread`      | boolean | Filter by read/unread status                           |
-| `since`         | string  | Filter emails after this timestamp (ISO 8601)          |
-| `until`         | string  | Filter emails before this timestamp (ISO 8601)         |
-| `limit`         | number  | Maximum number of results (default: 20)                |
+| Parameter       | Type    | Description                                    |
+| --------------- | ------- | ---------------------------------------------- |
+| `query`         | string  | Text search across subject, from, to, and body |
+| `from`          | string  | Filter by sender email address                 |
+| `to`            | string  | Filter by recipient email address              |
+| `subject`       | string  | Filter by subject line                         |
+| `hasAttachment` | boolean | Filter emails with/without attachments         |
+| `isUnread`      | boolean | Filter by read/unread status                   |
+| `since`         | string  | Filter emails after this timestamp (ISO 8601)  |
+| `until`         | string  | Filter emails before this timestamp (ISO 8601) |
+| `limit`         | number  | Maximum number of results (default: 20)        |
 
 ### `maildev_get_email`
 
@@ -190,11 +190,11 @@ Download an email attachment as base64-encoded content.
 
 ## Resources
 
-| URI                    | MIME type          | Description                              |
-| ---------------------- | ------------------ | ---------------------------------------- |
-| `maildev://emails`     | `application/json` | List of all emails in the inbox          |
-| `maildev://stats`      | `application/json` | Inbox statistics                         |
-| `maildev://email/{id}` | `application/json` | A specific email by ID (dynamic)         |
+| URI                    | MIME type          | Description                      |
+| ---------------------- | ------------------ | -------------------------------- |
+| `maildev://emails`     | `application/json` | List of all emails in the inbox  |
+| `maildev://stats`      | `application/json` | Inbox statistics                 |
+| `maildev://email/{id}` | `application/json` | A specific email by ID (dynamic) |
 
 `maildev://stats` returns `{ emailCount, unreadCount, newestEmail, oldestEmail }`.
 
@@ -202,12 +202,12 @@ Download an email attachment as base64-encoded content.
 
 ## Prompts
 
-| Prompt                   | Arguments                                       | Description                                                    |
-| ------------------------ | ----------------------------------------------- | -------------------------------------------------------------- |
-| `verify-signup-email`    | `email` (required)                              | Check for a signup/verification email and extract its link     |
-| `check-password-reset`   | `email` (required)                              | Find a password reset email and extract the reset token/link   |
-| `analyze-email-content`  | `emailId` (optional, `"latest"` for most recent) | Analyze content for key info like prices, dates, and links     |
-| `monitor-email-delivery` | `to` (required), `subject` (optional, partial)  | Watch for an expected email and verify its contents            |
+| Prompt                   | Arguments                                        | Description                                                  |
+| ------------------------ | ------------------------------------------------ | ------------------------------------------------------------ |
+| `verify-signup-email`    | `email` (required)                               | Check for a signup/verification email and extract its link   |
+| `check-password-reset`   | `email` (required)                               | Find a password reset email and extract the reset token/link |
+| `analyze-email-content`  | `emailId` (optional, `"latest"` for most recent) | Analyze content for key info like prices, dates, and links   |
+| `monitor-email-delivery` | `to` (required), `subject` (optional, partial)   | Watch for an expected email and verify its contents          |
 
 ---
 

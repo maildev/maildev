@@ -12,7 +12,16 @@ import { rm, readdir, readFile, writeFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { pipeline } from 'node:stream/promises'
 import { PassThrough, Transform, type Readable } from 'node:stream'
-import { formatBytes, calculateBcc, makeId, mapLimit, type Storage, type Email, type EmailMetadata, type Attachment } from '@maildev/core'
+import {
+  formatBytes,
+  calculateBcc,
+  makeId,
+  mapLimit,
+  type Storage,
+  type Email,
+  type EmailMetadata,
+  type Attachment,
+} from '@maildev/core'
 import { parseEmailStream, parseEmailBuffer } from './parser.js'
 import { createAuthCallback } from './auth.js'
 import { createLogger } from './logger.js'
@@ -51,12 +60,7 @@ interface EmlFile {
   mtimeMs: number
 }
 
-const HIDEABLE_EXTENSIONS: HideableExtension[] = [
-  'STARTTLS',
-  'PIPELINING',
-  '8BITMIME',
-  'SMTPUTF8',
-]
+const HIDEABLE_EXTENSIONS: HideableExtension[] = ['STARTTLS', 'PIPELINING', '8BITMIME', 'SMTPUTF8']
 
 /**
  * MailDev SMTP Server
@@ -334,9 +338,7 @@ export class SMTPServer extends EventEmitter {
       throw new Error('Email has no attachments')
     }
 
-    const attachment = email.attachments.find(
-      (a) => a.generatedFileName === filename
-    )
+    const attachment = email.attachments.find((a) => a.generatedFileName === filename)
 
     if (!attachment) {
       throw new Error('Attachment not found')
@@ -383,9 +385,7 @@ export class SMTPServer extends EventEmitter {
       throw new Error('Outgoing mail not configured')
     }
 
-    const email = typeof idOrEmail === 'string'
-      ? await this.getEmail(idOrEmail)
-      : idOrEmail
+    const email = typeof idOrEmail === 'string' ? await this.getEmail(idOrEmail) : idOrEmail
 
     const rawStream = await this.getRawEmail(email.id)
     const result = await this.relayClient.relay(email, rawStream, isAutoRelay)
@@ -560,9 +560,7 @@ export class SMTPServer extends EventEmitter {
   /**
    * Get hide extension options for smtp-server
    */
-  private getHideExtensionOptions(
-    extensions: HideableExtension[]
-  ): Record<string, boolean> {
+  private getHideExtensionOptions(extensions: HideableExtension[]): Record<string, boolean> {
     const options: Record<string, boolean> = {}
 
     for (const ext of extensions) {
@@ -608,9 +606,10 @@ export class SMTPServer extends EventEmitter {
     // completes) and records that the message was truncated so it can be
     // rejected below. Well-behaved clients that declare an oversized SIZE are
     // already refused earlier by smtp-server's `size` option.
-    const limit = this.options.maxMessageSize && this.options.maxMessageSize > 0
-      ? this.options.maxMessageSize
-      : 0
+    const limit =
+      this.options.maxMessageSize && this.options.maxMessageSize > 0
+        ? this.options.maxMessageSize
+        : 0
     const sizeState = { exceeded: false }
     const source = limit ? stream.pipe(this.createSizeCap(limit, sizeState)) : stream
 
@@ -633,7 +632,9 @@ export class SMTPServer extends EventEmitter {
     // a partial.
     if (sizeState.exceeded) {
       await rm(emlPath, { force: true })
-      const error = new Error('Message exceeds maximum allowed size') as Error & { responseCode?: number }
+      const error = new Error('Message exceeds maximum allowed size') as Error & {
+        responseCode?: number
+      }
       error.responseCode = 552 // permanent: exceeded storage allocation
       throw error
     }
@@ -649,7 +650,10 @@ export class SMTPServer extends EventEmitter {
 
     const envelope: StoredEnvelope = {
       from: sessionMailFrom
-        ? { address: sessionMailFrom.address, args: sessionMailFrom.args as Record<string, string | boolean> | false }
+        ? {
+            address: sessionMailFrom.address,
+            args: sessionMailFrom.args as Record<string, string | boolean> | false,
+          }
         : false,
       to: (sessionRcptTo || []).map((addr) => ({
         address: addr.address,
@@ -733,11 +737,7 @@ export class SMTPServer extends EventEmitter {
     const toAddresses = parsed.to || []
     const ccAddresses = parsed.cc || []
 
-    const calculatedBcc = calculateBcc(
-      envelopeToAddresses,
-      toAddresses,
-      ccAddresses
-    )
+    const calculatedBcc = calculateBcc(envelopeToAddresses, toAddresses, ccAddresses)
 
     // Build email object, only including optional fields if they have values
     const email: Email = {
@@ -824,10 +824,7 @@ export class SMTPServer extends EventEmitter {
   /**
    * Save email attachments to disk
    */
-  private async saveAttachments(
-    emailId: string,
-    attachments: ParsedAttachment[]
-  ): Promise<void> {
+  private async saveAttachments(emailId: string, attachments: ParsedAttachment[]): Promise<void> {
     const attachDir = getAttachmentDir(this.mailDir, emailId)
 
     if (!existsSync(attachDir)) {
@@ -869,9 +866,7 @@ export class SMTPServer extends EventEmitter {
   private handleServerError(err: NodeJS.ErrnoException): void {
     // ECONNRESET is common when clients disconnect unexpectedly
     if (err.code === 'ECONNRESET' && err.syscall === 'read') {
-      this.logger.warn(
-        `Ignoring "${err.message}" error - client likely disconnected`
-      )
+      this.logger.warn(`Ignoring "${err.message}" error - client likely disconnected`)
       this.logger.debug?.(err)
     } else {
       // Do not throw: this runs from an event callback, so a throw is uncaught
@@ -919,9 +914,7 @@ export class SMTPServer extends EventEmitter {
    */
   private async listEmlFiles(): Promise<EmlFile[]> {
     const entries = await readdir(this.mailDir, { withFileTypes: true })
-    const emlEntries = entries.filter(
-      (entry) => entry.isFile() && entry.name.endsWith('.eml')
-    )
+    const emlEntries = entries.filter((entry) => entry.isFile() && entry.name.endsWith('.eml'))
 
     const files = await mapLimit(emlEntries, FS_CONCURRENCY, async (entry) => {
       try {

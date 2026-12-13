@@ -5,7 +5,12 @@
  */
 
 import { simpleParser } from 'mailparser'
-import type { ParsedMail, Attachment as MailparserAttachment, AddressObject, EmailAddress } from 'mailparser'
+import type {
+  ParsedMail,
+  Attachment as MailparserAttachment,
+  AddressObject,
+  EmailAddress,
+} from 'mailparser'
 import { createReadStream } from 'node:fs'
 import type { Readable } from 'node:stream'
 import { normalizeContentId } from './attachments.js'
@@ -65,7 +70,9 @@ function transformParsedMail(parsed: ParsedMail): ParsedEmail {
 /**
  * Transform headers map, filtering out non-string values
  */
-function transformHeaders(headers: ParsedMail['headers']): Map<string, string | string[]> | undefined {
+function transformHeaders(
+  headers: ParsedMail['headers']
+): Map<string, string | string[]> | undefined {
   if (!headers) {
     return undefined
   }
@@ -89,9 +96,7 @@ function transformHeaders(headers: ParsedMail['headers']): Map<string, string | 
 /**
  * Transform address object (single) to array of addresses
  */
-function transformAddressObject(
-  addressObj: AddressObject | undefined
-): Address[] | undefined {
+function transformAddressObject(addressObj: AddressObject | undefined): Address[] | undefined {
   if (!addressObj) {
     return undefined
   }

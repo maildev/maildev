@@ -140,8 +140,12 @@ export class MailDevClient {
         (e) =>
           e.subject?.toLowerCase().includes(q) ||
           e.text?.toLowerCase().includes(q) ||
-          e.from?.some((a) => a.address?.toLowerCase().includes(q) || a.name?.toLowerCase().includes(q)) ||
-          e.to?.some((a) => a.address?.toLowerCase().includes(q) || a.name?.toLowerCase().includes(q))
+          e.from?.some(
+            (a) => a.address?.toLowerCase().includes(q) || a.name?.toLowerCase().includes(q)
+          ) ||
+          e.to?.some(
+            (a) => a.address?.toLowerCase().includes(q) || a.name?.toLowerCase().includes(q)
+          )
       )
     }
 
@@ -154,9 +158,7 @@ export class MailDevClient {
 
     if (options.to) {
       const to = options.to.toLowerCase()
-      filtered = filtered.filter((e) =>
-        e.to?.some((a) => a.address?.toLowerCase().includes(to))
-      )
+      filtered = filtered.filter((e) => e.to?.some((a) => a.address?.toLowerCase().includes(to)))
     }
 
     if (options.subject) {
@@ -271,8 +273,8 @@ export class MailDevClient {
     return {
       emailCount: emails.length,
       unreadCount,
-      newestEmail: newestTime instanceof Date ? newestTime.toISOString() : newestTime ?? null,
-      oldestEmail: oldestTime instanceof Date ? oldestTime.toISOString() : oldestTime ?? null,
+      newestEmail: newestTime instanceof Date ? newestTime.toISOString() : (newestTime ?? null),
+      oldestEmail: oldestTime instanceof Date ? oldestTime.toISOString() : (oldestTime ?? null),
     }
   }
 

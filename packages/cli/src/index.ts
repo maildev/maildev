@@ -15,12 +15,26 @@ export * from './config/types.js'
 export { getDefaultConfig, DEFAULT_CONFIG } from './config/defaults.js'
 export { loadConfig, discoverConfigFile, loadConfigFile } from './config/loader.js'
 export { resolveConfig } from './config/merge.js'
-export { validateConfig, formatValidationErrors, type ValidationResult, type ValidationError } from './config/validate.js'
+export {
+  validateConfig,
+  formatValidationErrors,
+  type ValidationResult,
+  type ValidationError,
+} from './config/validate.js'
 export { loadEnvConfig, getEnvVarName } from './config/env.js'
 
 // Re-export server orchestration
-export { Orchestrator, createOrchestrator, type Servers, type OrchestratorOptions } from './server/orchestrator.js'
-export { setupShutdownHandlers, removeShutdownHandlers, type ShutdownOptions } from './server/shutdown.js'
+export {
+  Orchestrator,
+  createOrchestrator,
+  type Servers,
+  type OrchestratorOptions,
+} from './server/orchestrator.js'
+export {
+  setupShutdownHandlers,
+  removeShutdownHandlers,
+  type ShutdownOptions,
+} from './server/shutdown.js'
 
 // Re-export logger
 export { Logger, createLogger, type LogLevel, type LoggerOptions } from './utils/logger.js'

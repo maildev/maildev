@@ -26,9 +26,7 @@ export function Sidebar() {
             {unread > 0 && (
               <>
                 <span>&bull;</span>
-                <span className="font-medium text-[hsl(var(--primary))]">
-                  {unread} unread
-                </span>
+                <span className="font-medium text-[hsl(var(--primary))]">{unread} unread</span>
               </>
             )}
           </div>

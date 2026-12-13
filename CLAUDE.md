@@ -17,11 +17,13 @@ pnpm dev       # → turbo run dev (starts all packages concurrently)
 ```
 
 This launches every package's `dev` task at once:
+
 - **`@maildev/api`** → `tsx watch src/dev.ts`, booting the complete backend stack (SMTP + REST API + WebSocket) in one process
 - **`@maildev/ui`** → `vite` dev server for the React web interface
 - `core`, `smtp`, `cli` → `tsc --watch` for incremental rebuilds
 
 Default endpoints:
+
 - **SMTP**: `localhost:1025` (point your app's mail transport here)
 - **Web UI / REST API**: `http://localhost:1080`
 

@@ -113,7 +113,10 @@ export function EmailHeader({ email }: EmailHeaderProps) {
 
           {/* Email info */}
           <div className="min-w-0 flex-1">
-            <h1 data-testid="email-subject" className="text-lg font-semibold text-[hsl(var(--foreground))]">
+            <h1
+              data-testid="email-subject"
+              className="text-lg font-semibold text-[hsl(var(--foreground))]"
+            >
               {email.subject || '(no subject)'}
             </h1>
             <div className="mt-1 text-sm text-[hsl(var(--muted-foreground))]">
@@ -185,12 +188,7 @@ export function EmailHeader({ email }: EmailHeaderProps) {
               aria-label="Download email"
               data-testid="download-email-button"
             >
-              <svg
-                className="h-4 w-4"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
+              <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -214,12 +212,7 @@ export function EmailHeader({ email }: EmailHeaderProps) {
                   )}
                   aria-label="Relay email"
                 >
-                  <svg
-                    className="h-4 w-4"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
+                  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -256,7 +249,12 @@ export function EmailHeader({ email }: EmailHeaderProps) {
                       onClick={() => setShowCustomRelayInput(true)}
                       className="flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-[hsl(var(--muted))]"
                     >
-                      <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg
+                        className="h-4 w-4"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
                         <path
                           strokeLinecap="round"
                           strokeLinejoin="round"
@@ -330,12 +328,7 @@ export function EmailHeader({ email }: EmailHeaderProps) {
               aria-label="Delete email"
               data-testid="delete-email-button"
             >
-              <svg
-                className="h-4 w-4"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
+              <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -364,12 +357,7 @@ export function EmailHeader({ email }: EmailHeaderProps) {
                   'hover:bg-[hsl(var(--muted))]'
                 )}
               >
-                <svg
-                  className="h-3.5 w-3.5"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
+                <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"

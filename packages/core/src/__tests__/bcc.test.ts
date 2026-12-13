@@ -18,9 +18,7 @@ describe('calculateBcc', () => {
   })
 
   it('should return empty array when all recipients are in CC', () => {
-    const envelopeRecipients: EnvelopeAddress[] = [
-      { address: 'alice@example.com', name: 'Alice' },
-    ]
+    const envelopeRecipients: EnvelopeAddress[] = [{ address: 'alice@example.com', name: 'Alice' }]
     const toAddresses: Address[] = []
     const ccAddresses: Address[] = [{ address: 'alice@example.com', name: 'Alice' }]
 
@@ -44,9 +42,7 @@ describe('calculateBcc', () => {
   })
 
   it('should handle case-insensitive email matching', () => {
-    const envelopeRecipients: EnvelopeAddress[] = [
-      { address: 'Alice@Example.COM', name: 'Alice' },
-    ]
+    const envelopeRecipients: EnvelopeAddress[] = [{ address: 'Alice@Example.COM', name: 'Alice' }]
     const toAddresses: Address[] = [{ address: 'alice@example.com', name: 'Alice' }]
 
     const bcc = calculateBcc(envelopeRecipients, toAddresses)
@@ -72,9 +68,7 @@ describe('calculateBcc', () => {
   })
 
   it('should handle empty To and CC with recipients', () => {
-    const envelopeRecipients: EnvelopeAddress[] = [
-      { address: 'alice@example.com', name: 'Alice' },
-    ]
+    const envelopeRecipients: EnvelopeAddress[] = [{ address: 'alice@example.com', name: 'Alice' }]
     const toAddresses: Address[] = []
     const ccAddresses: Address[] = []
 
@@ -84,9 +78,7 @@ describe('calculateBcc', () => {
   })
 
   it('should preserve name from envelope address', () => {
-    const envelopeRecipients: EnvelopeAddress[] = [
-      { address: 'bcc@example.com', name: 'BCC User' },
-    ]
+    const envelopeRecipients: EnvelopeAddress[] = [{ address: 'bcc@example.com', name: 'BCC User' }]
     const toAddresses: Address[] = []
 
     const bcc = calculateBcc(envelopeRecipients, toAddresses)
@@ -108,9 +100,7 @@ describe('calculateBcc', () => {
   })
 
   it('should default CC to empty array', () => {
-    const envelopeRecipients: EnvelopeAddress[] = [
-      { address: 'alice@example.com', name: 'Alice' },
-    ]
+    const envelopeRecipients: EnvelopeAddress[] = [{ address: 'alice@example.com', name: 'Alice' }]
     const toAddresses: Address[] = [{ address: 'alice@example.com', name: 'Alice' }]
 
     // Not passing CC parameter

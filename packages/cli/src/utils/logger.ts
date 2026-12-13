@@ -28,11 +28,7 @@ const COLORS = {
  * Check if colors should be used (TTY and not NO_COLOR)
  */
 function useColors(): boolean {
-  return (
-    process.stdout.isTTY === true &&
-    !process.env.NO_COLOR &&
-    process.env.FORCE_COLOR !== '0'
-  )
+  return process.stdout.isTTY === true && !process.env.NO_COLOR && process.env.FORCE_COLOR !== '0'
 }
 
 /**
@@ -129,9 +125,7 @@ export class Logger {
   email(from: string, to: string, subject: string): void {
     if (this.silent) return
     const timestamp = new Date().toISOString().replace('T', ' ').split('.')[0] ?? ''
-    console.log(
-      `${color(timestamp, 'dim')} ${color('Received:', 'green')} ${from} -> ${to}`
-    )
+    console.log(`${color(timestamp, 'dim')} ${color('Received:', 'green')} ${from} -> ${to}`)
     console.log(`  ${color('Subject:', 'cyan')} ${subject}`)
   }
 

@@ -26,6 +26,7 @@ MailDev has been a reliable development email testing tool since its inception, 
 ### Technology Stack (v2.2.1)
 
 **Backend:**
+
 - Node.js 18+ with Express 4.x
 - smtp-server for SMTP handling
 - In-memory array storage with optional file persistence
@@ -33,12 +34,14 @@ MailDev has been a reliable development email testing tool since its inception, 
 - Socket.io for real-time updates
 
 **Frontend:**
+
 - AngularJS 1.x (EOL since 2021)
 - SASS for styling
 - Font Awesome icons
 - Bootstrap-inspired layout
 
 **Infrastructure:**
+
 - Docker with Alpine Linux base
 - GitHub Actions CI
 - npm package distribution
@@ -70,6 +73,7 @@ MailDev has been a reliable development email testing tool since its inception, 
 > **"Developer-first email testing with modern tooling and extensibility"**
 
 MailDev 2.0 should be:
+
 - **Fast**: Sub-100ms API responses, instant UI updates
 - **Type-safe**: Full TypeScript with published type definitions
 - **Extensible**: Plugin system for custom workflows
@@ -207,12 +211,14 @@ maildev/
 ### Technology Choices
 
 #### Build System & Monorepo
+
 - **pnpm**: Fast, efficient package manager with workspace support
 - **Turborepo**: Intelligent build caching and task orchestration
 - **tsup**: Fast TypeScript bundler for packages
 - **Vite**: Frontend build tool (dev server + production builds)
 
 #### Backend Stack
+
 - **TypeScript 5.x**: Full type safety
 - **Node.js 20+**: Modern LTS with built-in test runner
 - **Fastify**: High-performance alternative to Express (2-3x faster)
@@ -221,6 +227,7 @@ maildev/
 - **ioredis** (optional): Redis for session storage in multi-instance setups
 
 #### Frontend Stack
+
 - **React 18+**: Modern UI library with concurrent features
 - **React Router 6**: Type-safe routing
 - **TanStack Query**: Server state management
@@ -233,17 +240,20 @@ maildev/
 - **react-email-preview**: Email iframe handling
 
 #### Storage Options
+
 - **In-Memory** (default): Fast, volatile storage matching v1.x behavior
 - **File Persistence**: Improved .eml file storage with better indexing and faster loading
 - **Hybrid Mode**: In-memory with automatic background sync to disk
 
 #### Testing Stack
+
 - **Vitest**: Fast unit testing (Vite-native)
 - **Playwright**: E2E testing across browsers
 - **Testing Library**: Component testing
 - **MSW**: API mocking for tests
 
 #### DevOps
+
 - **Docker**: Multi-stage builds with optimized layers
 - **Docker Compose**: Local development orchestration
 - **GitHub Actions**: CI/CD pipelines
@@ -258,6 +268,7 @@ maildev/
 **Goal:** Set up monorepo, TypeScript infrastructure, and core packages
 
 #### 1.1 Monorepo Setup
+
 - [x] Initialize pnpm workspace with Turborepo
 - [x] Configure shared TypeScript configs
 - [x] Set up ESLint + Prettier with sensible defaults
@@ -265,6 +276,7 @@ maildev/
 - [x] Set up GitHub Actions for CI
 
 #### 1.2 Core Package (@maildev/core)
+
 - [x] Define TypeScript interfaces for email objects
 - [x] Implement storage abstraction layer
 - [x] Write storage implementations: In-Memory, File-based
@@ -272,6 +284,7 @@ maildev/
 - [x] Generate type definitions
 
 **Deliverables:**
+
 - `@maildev/core@1.0.0-alpha.1` published to npm
 - Full TypeScript support with .d.ts files
 - 90%+ test coverage
@@ -284,6 +297,7 @@ maildev/
 **Goal:** Modernize SMTP server with TypeScript and async/await
 
 #### 2.1 SMTP Package (@maildev/smtp)
+
 - [x] Migrate `lib/mailserver.js` to TypeScript
 - [x] Replace callbacks with async/await
 - [x] Integrate with @maildev/core storage layer
@@ -294,6 +308,7 @@ maildev/
 - [x] Write integration tests
 
 #### 2.2 Email Parser
+
 - [x] Evaluate mailparser-mit vs modern alternatives
 - [x] Add streaming parser for large emails
 - [x] Improve attachment handling (security + perf)
@@ -301,12 +316,14 @@ maildev/
 - [ ] Add plugin hooks for custom processing
 
 #### 2.3 Relay System
+
 - [x] Modernize outgoing.js
 - [ ] Add retry logic with exponential backoff
 - [ ] Support multiple relay strategies
 - [x] Add event emitters for relay status
 
 **Deliverables:**
+
 - `@maildev/smtp@1.0.0-alpha.1` published
 - Backward compatible with v1.x configuration
 - Performance benchmarks showing improvements
@@ -319,6 +336,7 @@ maildev/
 **Goal:** Build modern, versioned REST API with Fastify
 
 #### 3.1 API Package (@maildev/api)
+
 - [x] Set up Fastify with TypeScript
 - [x] Implement Basic authentication (optional)
 - [ ] Add rate limiting (express-rate-limit equivalent)
@@ -330,6 +348,7 @@ maildev/
 - [ ] OpenAPI/Swagger documentation
 
 #### 3.2 API Features
+
 - [x] Email CRUD operations
 - [x] Advanced search (by sender, subject, date range, has:attachment)
 - [x] Bulk operations (mark all read, delete all)
@@ -338,6 +357,7 @@ maildev/
 - [ ] Stats/analytics endpoint
 
 #### 3.3 Security Hardening
+
 - [ ] Helmet.js for security headers
 - [x] CORS configuration per-origin
 - [ ] Input validation with Zod
@@ -347,6 +367,7 @@ maildev/
 - [ ] API key management
 
 **Deliverables:**
+
 - `@maildev/api@1.0.0-alpha.1` published
 - Full OpenAPI spec
 - Postman/Insomnia collections
@@ -359,6 +380,7 @@ maildev/
 **Goal:** Modern React-based UI with excellent UX
 
 #### 4.1 Foundation
+
 - [ ] Set up Vite + React + TypeScript
 - [ ] Configure Tailwind CSS 4.x with JIT
 - [ ] Install and configure shadcn/ui components
@@ -367,6 +389,7 @@ maildev/
 - [ ] Set up Zustand for client state
 
 #### 4.2 Core Components
+
 - [ ] Layout: Sidebar + main content area
 - [ ] Email list with virtualization (react-virtual)
 - [ ] Email viewer with iframe handling
@@ -377,6 +400,7 @@ maildev/
 - [ ] Toast notifications (sonner)
 
 #### 4.3 Advanced Features
+
 - [ ] Command palette (Cmd+K) with actions:
   - Search emails
   - Jump to email
@@ -391,6 +415,7 @@ maildev/
 - [ ] Keyboard shortcuts (j/k navigation, etc.)
 
 #### 4.4 Design System
+
 - [ ] Color system with CSS variables
 - [ ] Typography scale
 - [ ] Spacing system
@@ -398,6 +423,7 @@ maildev/
 - [ ] Accessibility audit (WCAG 2.1 AA)
 
 **Deliverables:**
+
 - `@maildev/ui@1.0.0-alpha.1` built and optimized
 - Bundle size < 200KB gzipped
 - Lighthouse score 90+ across all metrics
@@ -410,6 +436,7 @@ maildev/
 **Goal:** Claude Code integration via Model Context Protocol
 
 #### 5.1 MCP Package (@maildev/mcp)
+
 - [ ] Implement MCP server specification
 - [ ] Define MCP tools:
   - `maildev_search_emails`: Search with filters
@@ -430,12 +457,14 @@ maildev/
   - "Analyze email content" - Extract key info
 
 #### 5.2 Integration
+
 - [ ] CLI command to start MCP server
 - [ ] Configuration in Claude desktop app
 - [ ] Example workflows in CLAUDE.md
 - [ ] Video demo of usage
 
 **Deliverables:**
+
 - `@maildev/mcp@1.0.0-alpha.1` published
 - CLAUDE.md documentation
 - MCP server running alongside SMTP/HTTP
@@ -448,6 +477,7 @@ maildev/
 **Goal:** Modern CLI experience and easy integration
 
 #### 6.1 CLI Package (maildev)
+
 - [ ] Migrate to modern CLI framework (cliffy or oclif)
 - [ ] Interactive setup wizard (`maildev init`)
 - [ ] Configuration file support (.maildevrc.json, maildev.config.ts)
@@ -457,11 +487,13 @@ maildev/
 - [ ] ASCII art logo (optional, fun!)
 
 #### 6.2 Homebrew Distribution
+
 - [ ] Create Homebrew formula
 - [ ] Submit to homebrew-core
 - [ ] Add to README installation instructions
 
 #### 6.3 Node.js API
+
 - [ ] Export TypeScript-first API
 - [ ] Maintain backward compatibility with v1.x API
 - [ ] Add new async methods
@@ -469,6 +501,7 @@ maildev/
 - [ ] Example integrations
 
 **Deliverables:**
+
 - `maildev@2.0.0-alpha.1` published (main package)
 - Homebrew formula merged
 - Migration guide for v1.x users
@@ -481,6 +514,7 @@ maildev/
 **Goal:** Differentiation and power user features
 
 #### 7.1 Plugin System
+
 - [ ] Define plugin API with hooks:
   - `onEmailReceived`
   - `beforeEmailSave`
@@ -495,6 +529,7 @@ maildev/
 - [ ] Plugin marketplace (docs page)
 
 #### 7.2 Email Scenarios
+
 - [ ] Template system for test emails
 - [ ] Built-in scenarios:
   - Welcome email
@@ -506,12 +541,14 @@ maildev/
 - [ ] Scenario sharing/export
 
 #### 7.3 Advanced Search
+
 - [ ] Full-text search across all fields
 - [ ] Saved searches
 - [ ] Search operators (from:, to:, has:attachment, etc.)
 - [ ] Fuzzy matching
 
 **Deliverables:**
+
 - Plugin SDK documented
 - 3-5 official plugins
 - Email scenarios ready to use
@@ -524,6 +561,7 @@ maildev/
 **Goal:** Production-ready quality
 
 #### 8.1 Testing Coverage
+
 - [ ] Unit tests for all packages (90%+ coverage)
 - [ ] Integration tests for SMTP/API
 - [ ] E2E tests with Playwright:
@@ -539,6 +577,7 @@ maildev/
   - Memory profiling
 
 #### 8.2 Documentation
+
 - [ ] Complete API documentation
 - [ ] User guide with screenshots
 - [ ] Video tutorials
@@ -548,6 +587,7 @@ maildev/
 - [ ] Architecture documentation
 
 #### 8.3 Performance Optimization
+
 - [ ] In-memory search optimization
 - [ ] Frontend bundle optimization
 - [ ] Image optimization for attachments
@@ -555,12 +595,14 @@ maildev/
 - [ ] WebSocket connection pooling
 
 #### 8.4 Security Audit
+
 - [ ] OWASP Top 10 review
 - [ ] Dependency vulnerability scan
 - [ ] Penetration testing
 - [ ] Security disclosure policy
 
 **Deliverables:**
+
 - 90%+ test coverage across all packages
 - Complete documentation site
 - Security audit report
@@ -573,6 +615,7 @@ maildev/
 **Goal:** Community feedback and stabilization
 
 #### 9.1 Beta Release
+
 - [ ] Publish all packages as `@next`
 - [ ] Docker images with `beta` tag
 - [ ] Beta documentation site
@@ -580,12 +623,14 @@ maildev/
 - [ ] Discord/Slack community
 
 #### 9.2 Feedback Loop
+
 - [ ] Monitor GitHub issues
 - [ ] Community calls/AMAs
 - [ ] Bug triage and fixes
 - [ ] Feature requests evaluation
 
 #### 9.3 Marketing
+
 - [ ] Blog post announcing beta
 - [ ] Show HN / Reddit posts
 - [ ] Twitter/X announcement
@@ -593,6 +638,7 @@ maildev/
 - [ ] Comparison with v1.x
 
 **Deliverables:**
+
 - Public beta available
 - 50+ beta testers
 - Feedback incorporated
@@ -605,6 +651,7 @@ maildev/
 **Goal:** Production release
 
 #### 10.1 Final Preparations
+
 - [ ] Address all critical bugs
 - [ ] Finalize documentation
 - [ ] Update all examples
@@ -612,6 +659,7 @@ maildev/
 - [ ] Version all packages as 2.0.0
 
 #### 10.2 Release
+
 - [ ] Publish to npm
 - [ ] Docker images with `latest` tag
 - [ ] Homebrew formula update
@@ -619,6 +667,7 @@ maildev/
 - [ ] Documentation site live
 
 #### 10.3 Launch
+
 - [ ] Blog post
 - [ ] Social media campaign
 - [ ] Product Hunt launch
@@ -626,6 +675,7 @@ maildev/
 - [ ] Email existing users (if list exists)
 
 **Deliverables:**
+
 - MailDev 2.0.0 released
 - Migration path clear for v1.x users
 - Community adoption started
@@ -647,6 +697,7 @@ maildev/
 ### Migration Strategy
 
 #### For CLI Users
+
 ```bash
 # v1.x
 maildev --smtp 1025 --web 1080
@@ -659,21 +710,29 @@ maildev --config maildev.config.ts
 ```
 
 #### For Node.js API Users
+
 ```typescript
 // v1.x (still works in 2.0)
 const MailDev = require('maildev')
 const maildev = new MailDev()
-maildev.listen(function(err) { /* ... */ })
-maildev.on('new', function(email) { /* ... */ })
+maildev.listen(function (err) {
+  /* ... */
+})
+maildev.on('new', function (email) {
+  /* ... */
+})
 
 // v2.0 (new async API)
 import { MailDev } from 'maildev'
 const maildev = new MailDev()
 await maildev.listen()
-maildev.on('new', async (email) => { /* ... */ })
+maildev.on('new', async (email) => {
+  /* ... */
+})
 ```
 
 #### Storage Migration
+
 - Automatic loading of v1.x .eml files (backward compatible)
 - Export tool: `maildev export ./maildir --output emails.json`
 - Import tool: `maildev import ./emails.json`
@@ -688,6 +747,7 @@ maildev.on('new', async (email) => { /* ... */ })
 These features are intentionally deferred from the 2.0 release to maintain focus on core modernization. They represent natural evolution paths for future versions.
 
 #### Version 2.1 - Persistence & Integration (Q4 2026)
+
 1. **Database Storage Options**:
    - SQLite driver for persistent storage
    - PostgreSQL support for team deployments
@@ -703,6 +763,7 @@ These features are intentionally deferred from the 2.0 release to maintain focus
    - Configurable storage backends
 
 #### Version 2.2 - Collaboration (Q1 2027)
+
 4. **Team Features**:
    - Multi-user support with workspaces
    - User roles (admin, developer, viewer)
@@ -715,6 +776,7 @@ These features are intentionally deferred from the 2.0 release to maintain focus
    - Team activity dashboard
 
 #### Version 2.3+ - Advanced Features
+
 6. **Email Builder**: Visual email template creator for testing
 7. **Email Diffing**: Compare two emails side-by-side
 8. **Email Archiving**: Archive old emails to reduce memory
@@ -740,6 +802,7 @@ These features are intentionally deferred from the 2.0 release to maintain focus
 ## Success Metrics
 
 ### Technical Metrics
+
 - **Performance**:
   - API response < 100ms (p95)
   - Frontend load < 2s (p50)
@@ -754,6 +817,7 @@ These features are intentionally deferred from the 2.0 release to maintain focus
   - npm package install < 30s
 
 ### Adoption Metrics
+
 - **Downloads**: 100k+ npm downloads/month (currently ~60k)
 - **Docker Pulls**: 1M+ pulls (currently ~600k)
 - **GitHub**: 5k+ stars (currently 3.5k)
@@ -761,6 +825,7 @@ These features are intentionally deferred from the 2.0 release to maintain focus
 - **Migration**: 30%+ of v1.x users upgrade in first 6 months
 
 ### Business Metrics (if applicable)
+
 - Potential for paid team features
 - Potential for cloud-hosted offering
 - Potential for enterprise support contracts
@@ -770,6 +835,7 @@ These features are intentionally deferred from the 2.0 release to maintain focus
 ## Resource Requirements
 
 ### Team Composition
+
 - **Lead Developer**: Full-stack, architecture decisions (1 FTE)
 - **Backend Developer**: TypeScript, Node.js, databases (0.5-1 FTE)
 - **Frontend Developer**: React, TypeScript, UI/UX (0.5-1 FTE)
@@ -778,11 +844,13 @@ These features are intentionally deferred from the 2.0 release to maintain focus
 - **QA Engineer**: Testing, automation (0.25 FTE)
 
 ### Timeline
+
 - **Total Duration**: 30 weeks (7.5 months)
 - **Estimated Effort**: 3-4 person-months per phase
 - **Total Effort**: ~40-50 person-months
 
 ### Budget Estimate (if outsourced)
+
 - Development: $150k-$200k
 - Design: $20k-$30k
 - Testing/QA: $20k-$30k
@@ -794,18 +862,21 @@ These features are intentionally deferred from the 2.0 release to maintain focus
 ## Risk Assessment
 
 ### High-Risk Items
+
 1. **Breaking Changes Adoption**: Mitigation: Maintain v1 API compatibility, clear migration docs
 2. **Performance Regressions**: Mitigation: Continuous benchmarking, performance budgets
 3. **Community Backlash**: Mitigation: Early communication, beta program, responsive to feedback
 4. **Monorepo Complexity**: Mitigation: Use proven tools (pnpm, Turborepo), clear documentation
 
 ### Medium-Risk Items
+
 1. **Scope Creep**: Mitigation: Phased approach, clear priorities
 2. **Third-party Dependencies**: Mitigation: Regular audits, minimize dependencies
 3. **Browser Compatibility**: Mitigation: Automated cross-browser testing
 4. **Docker Image Size**: Mitigation: Multi-stage builds, Alpine base
 
 ### Low-Risk Items
+
 1. **TypeScript Migration**: Well-established patterns
 2. **React Ecosystem**: Mature, stable libraries
 3. **Testing Infrastructure**: Good tooling available
@@ -828,6 +899,7 @@ These features are intentionally deferred from the 2.0 release to maintain focus
 ## Appendix A: Technology Comparison
 
 ### Why Fastify over Express?
+
 - **Performance**: 2-3x faster (65k req/s vs 25k req/s)
 - **TypeScript**: First-class TypeScript support
 - **Validation**: Built-in schema validation
@@ -835,12 +907,14 @@ These features are intentionally deferred from the 2.0 release to maintain focus
 - **Backward compatible**: Similar API to Express
 
 ### Why TanStack Query over Redux?
+
 - **Server State**: Purpose-built for API data
 - **Caching**: Automatic with smart invalidation
 - **Simpler**: Less boilerplate
 - **DevTools**: Excellent debugging experience
 
 ### Why pnpm over npm/yarn?
+
 - **Speed**: Fastest install times
 - **Disk Space**: Efficient storage with content-addressable store
 - **Monorepo**: Best workspace support
@@ -851,13 +925,14 @@ These features are intentionally deferred from the 2.0 release to maintain focus
 ## Appendix B: Example Code Snippets
 
 ### Storage API
+
 ```typescript
 import { Storage } from '@maildev/core'
 
 // Initialize storage with in-memory + file persistence
 const storage = new Storage({
   type: 'hybrid',
-  mailDirectory: './maildev-emails'
+  mailDirectory: './maildev-emails',
 })
 
 // Save email
@@ -866,16 +941,16 @@ await storage.saveEmail({
   from: { address: 'test@example.com', name: 'Test User' },
   subject: 'Hello World',
   text: 'Plain text content',
-  html: '<p>HTML content</p>'
+  html: '<p>HTML content</p>',
 })
 
 // Query emails (fast in-memory search)
 const emails = await storage.getEmails({
   filter: {
-    from: { address: 'test@example.com' }
+    from: { address: 'test@example.com' },
   },
   limit: 10,
-  offset: 0
+  offset: 0,
 })
 
 // Load persisted emails on startup
@@ -883,6 +958,7 @@ await storage.loadFromDisk()
 ```
 
 ### MCP Server Usage
+
 ```typescript
 // In Claude Code
 // User: "Claude, check if I received a signup email"
@@ -895,6 +971,7 @@ await storage.loadFromDisk()
 ```
 
 ### Plugin API
+
 ```typescript
 import { Plugin } from '@maildev/core'
 
@@ -907,10 +984,10 @@ export const slackNotifier: Plugin = {
     await fetch(webhookUrl, {
       method: 'POST',
       body: JSON.stringify({
-        text: `New email from ${email.from.address}: ${email.subject}`
-      })
+        text: `New email from ${email.from.address}: ${email.subject}`,
+      }),
     })
-  }
+  },
 }
 ```
 
@@ -918,7 +995,7 @@ export const slackNotifier: Plugin = {
 
 ## Appendix C: UI Mockups
 
-*Note: Detailed mockups to be created in design phase. Key screens:*
+_Note: Detailed mockups to be created in design phase. Key screens:_
 
 1. **Email List View**: Split pane with list on left, preview on right
 2. **Email Detail**: Full email with tabs for HTML, Text, Raw, Headers
@@ -931,6 +1008,7 @@ export const slackNotifier: Plugin = {
 ## Conclusion
 
 MailDev 2.0 represents a comprehensive modernization that will:
+
 - Extend the project's viability for another 5+ years
 - Attract new contributors with modern stack
 - Enable new use cases (MCP, plugins, team features)
@@ -940,6 +1018,7 @@ MailDev 2.0 represents a comprehensive modernization that will:
 This is an ambitious but achievable plan that respects the project's history while embracing modern best practices. The phased approach allows for course correction and ensures we deliver value incrementally.
 
 **Next Steps:**
+
 1. Review and refine this specification
 2. Gather community feedback via GitHub discussion
 3. Assemble team or recruit contributors
@@ -948,10 +1027,13 @@ This is an ambitious but achievable plan that respects the project's history whi
 ---
 
 **Document Version History:**
+
 - v1.0 (2026-01-13): Initial draft
 
 **Contributors:**
+
 - Claude (AI Assistant)
 
 **License:**
+
 - This specification is released under MIT License, same as MailDev

@@ -1,5 +1,10 @@
 import { useState, useRef, useEffect } from 'react'
-import { useConfig, useDeleteAllEmails, useMarkAllRead, useRefreshEmails } from '../../hooks/useEmails'
+import {
+  useConfig,
+  useDeleteAllEmails,
+  useMarkAllRead,
+  useRefreshEmails,
+} from '../../hooks/useEmails'
 import { useUIStore } from '../../stores/ui'
 import { cn } from '../../lib/utils'
 import { Tooltip } from '../ui/Tooltip'
@@ -31,7 +36,11 @@ export function Header() {
 
   // Check if notifications are supported
   const notificationsSupported = typeof window !== 'undefined' && 'Notification' in window
-  const isSecureContext = typeof window !== 'undefined' && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+  const isSecureContext =
+    typeof window !== 'undefined' &&
+    (window.location.protocol === 'https:' ||
+      window.location.hostname === 'localhost' ||
+      window.location.hostname === '127.0.0.1')
 
   // Close settings menu when clicking outside
   useEffect(() => {
@@ -109,12 +118,7 @@ export function Header() {
             aria-label="Toggle sidebar"
             data-testid="toggle-sidebar-button"
           >
-            <svg
-              className="h-5 w-5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
+            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -127,9 +131,7 @@ export function Header() {
         <div className="flex items-center gap-2">
           <span className="text-xl font-bold text-[hsl(var(--primary))]">MailDev</span>
           {config?.version && (
-            <span className="text-xs text-[hsl(var(--muted-foreground))]">
-              v{config.version}
-            </span>
+            <span className="text-xs text-[hsl(var(--muted-foreground))]">v{config.version}</span>
           )}
         </div>
       </div>
@@ -177,12 +179,7 @@ export function Header() {
             aria-label="Mark all as read"
             data-testid="mark-all-read-button"
           >
-            <svg
-              className="h-4 w-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
+            <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -211,12 +208,7 @@ export function Header() {
             aria-label={deleteAllArmed ? 'Confirm delete all emails' : 'Delete all emails'}
             data-testid="delete-all-button"
           >
-            <svg
-              className="h-4 w-4 shrink-0"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
+            <svg className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -244,12 +236,7 @@ export function Header() {
             data-testid="theme-toggle"
           >
             {theme === 'light' ? (
-              <svg
-                className="h-5 w-5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
+              <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -258,12 +245,7 @@ export function Header() {
                 />
               </svg>
             ) : (
-              <svg
-                className="h-5 w-5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
+              <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -284,12 +266,7 @@ export function Header() {
               aria-label="Settings"
               data-testid="settings-button"
             >
-              <svg
-                className="h-5 w-5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
+              <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"

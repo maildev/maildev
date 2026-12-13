@@ -37,11 +37,7 @@ type AuthCallback = (error: Error | null, result?: { user: string }) => void
 export function createAuthCallback(
   credentials: SMTPAuth
 ): (auth: AuthInfo, session: AuthSession, callback: AuthCallback) => void {
-  return function onAuth(
-    auth: AuthInfo,
-    _session: AuthSession,
-    callback: AuthCallback
-  ): void {
+  return function onAuth(auth: AuthInfo, _session: AuthSession, callback: AuthCallback): void {
     if (!auth.username || !auth.password) {
       return callback(new Error('Username and password must be provided'))
     }
@@ -63,11 +59,7 @@ export function createNoAuthCallback(): (
   session: AuthSession,
   callback: AuthCallback
 ) => void {
-  return function onAuth(
-    _auth: AuthInfo,
-    _session: AuthSession,
-    callback: AuthCallback
-  ): void {
+  return function onAuth(_auth: AuthInfo, _session: AuthSession, callback: AuthCallback): void {
     callback(new Error('Authentication not enabled'))
   }
 }

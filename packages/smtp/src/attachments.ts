@@ -67,9 +67,8 @@ export function generateSecureFilename(attachment: ParsedAttachment): string {
  */
 export function transformAttachment(attachment: ParsedAttachment): TransformedAttachment {
   // Determine content disposition
-  const disposition: 'inline' | 'attachment' = attachment.contentDisposition === 'inline'
-    ? 'inline'
-    : 'attachment'
+  const disposition: 'inline' | 'attachment' =
+    attachment.contentDisposition === 'inline' ? 'inline' : 'attachment'
 
   return {
     filename: attachment.filename || '',

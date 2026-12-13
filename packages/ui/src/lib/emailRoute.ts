@@ -37,10 +37,7 @@ export function buildEmailRoute(id: string | null): string {
  * back/forward navigation still fires `hashchange` and is handled by
  * {@link useEmailRoute}.
  */
-export function updateEmailRoute(
-  id: string | null,
-  options: { replace?: boolean } = {}
-): void {
+export function updateEmailRoute(id: string | null, options: { replace?: boolean } = {}): void {
   if (typeof window === 'undefined') return
 
   const nextHash = buildEmailRoute(id)

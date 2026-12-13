@@ -83,7 +83,7 @@ describe('registerUI', () => {
     })
   })
 
-  it("normalizes a base path with a trailing slash", async () => {
+  it('normalizes a base path with a trailing slash', async () => {
     const app = await buildServer('/mail/')
     const res = await app.inject({ method: 'GET', url: '/mail/', headers: { accept: 'text/html' } })
     expect(res.body).toContain('<base href="/mail/" />')

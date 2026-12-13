@@ -106,7 +106,9 @@ export class APIServer extends EventEmitter {
 
     // Fastify's instance type differs for HTTPS; we hold it as the common
     // FastifyInstance either way.
-    this.app = Fastify(fastifyOptions as unknown as FastifyServerOptions) as unknown as FastifyInstance
+    this.app = Fastify(
+      fastifyOptions as unknown as FastifyServerOptions
+    ) as unknown as FastifyInstance
   }
 
   /**
@@ -156,7 +158,9 @@ export class APIServer extends EventEmitter {
 
     const printHost = host === '0.0.0.0' ? 'localhost' : host
     const protocol = this.options.https ? 'https' : 'http'
-    console.info(`MailDev API running at ${protocol}://${printHost}:${boundPort}${this.options.basePath ?? ''}`)
+    console.info(
+      `MailDev API running at ${protocol}://${printHost}:${boundPort}${this.options.basePath ?? ''}`
+    )
 
     this.emit('listening', { port: boundPort, host })
   }
@@ -343,28 +347,25 @@ export class APIServer extends EventEmitter {
     })
 
     // Get single email
-    this.app.get<{ Params: { id: string } }>(
-      `${apiPath}/email/:id`,
-      async (request, reply) => {
-        const { id } = request.params
+    this.app.get<{ Params: { id: string } }>(`${apiPath}/email/:id`, async (request, reply) => {
+      const { id } = request.params
 
-        const email = await this.storage.getById(id)
-        if (!email) {
-          return reply.status(404).send({ error: 'Email was not found' })
-        }
-
-        // Mark as read
-        if (!email.read) {
-          email.read = true
-          await this.storage.save(email)
-          // Let other tabs update their list and unread badge; the tab that
-          // opened the email has already done so optimistically.
-          this.io?.emit('readMail', { id })
-        }
-
-        return email
+      const email = await this.storage.getById(id)
+      if (!email) {
+        return reply.status(404).send({ error: 'Email was not found' })
       }
-    )
+
+      // Mark as read
+      if (!email.read) {
+        email.read = true
+        await this.storage.save(email)
+        // Let other tabs update their list and unread badge; the tab that
+        // opened the email has already done so optimistically.
+        this.io?.emit('readMail', { id })
+      }
+
+      return email
+    })
 
     // Delete single email
     this.app.delete<{ Params: { id: string } }>(`${apiPath}/email/:id`, async (request, reply) => {
@@ -437,9 +438,7 @@ export class APIServer extends EventEmitter {
     // Mark all emails as read
     this.app.patch(`${apiPath}/email/read-all`, async (_request, reply) => {
       try {
-        const count = this.smtp
-          ? await this.smtp.markAllRead()
-          : await this.storage.markAllRead()
+        const count = this.smtp ? await this.smtp.markAllRead() : await this.storage.markAllRead()
         // Only tabs other than the one that triggered it need telling, and only
         // when something actually changed.
         if (count > 0) {
@@ -569,9 +568,12 @@ export class APIServer extends EventEmitter {
 
           // Override recipient if specified
           if (relayTo) {
-            const emailRegexp = /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
+            const emailRegexp =
+              /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
             if (!emailRegexp.test(relayTo)) {
-              return reply.status(400).send({ error: `Incorrect email address provided: ${relayTo}` })
+              return reply
+                .status(400)
+                .send({ error: `Incorrect email address provided: ${relayTo}` })
             }
             email.to = [{ address: relayTo }]
             email.envelope.to = [{ address: relayTo, args: false }]

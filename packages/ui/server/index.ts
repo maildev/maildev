@@ -27,10 +27,7 @@ function stripTrailingSlash(path: string): string {
  */
 export function injectBaseTag(html: string, basePath: string): string {
   const href = `${stripTrailingSlash(basePath)}/`
-  return html.replace(
-    /<head(\s[^>]*)?>/i,
-    (match) => `${match}\n    <base href="${href}" />`
-  )
+  return html.replace(/<head(\s[^>]*)?>/i, (match) => `${match}\n    <base href="${href}" />`)
 }
 
 export async function registerUI(
@@ -43,8 +40,7 @@ export async function registerUI(
   // Pre-render index.html with the <base> tag for the configured base path.
   const rawIndex = await readFile(resolve(distPath, 'index.html'), 'utf8')
   const indexHtml = injectBaseTag(rawIndex, basePath)
-  const sendIndex = (reply: FastifyReply) =>
-    reply.type('text/html').send(indexHtml)
+  const sendIndex = (reply: FastifyReply) => reply.type('text/html').send(indexHtml)
 
   // Serve hashed assets under the base path prefix. `index: false` leaves
   // index.html to the handlers below so the injected <base> tag is always used.

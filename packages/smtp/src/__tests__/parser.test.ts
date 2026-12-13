@@ -3,7 +3,9 @@ import { parseEmailBuffer } from '../parser.js'
 
 describe('parseEmailBuffer attachment contentId', () => {
   it('stores the bare contentId stripped of the Content-ID angle brackets', async () => {
-    const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><rect width="4" height="4"/></svg>')
+    const svg = Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg"><rect width="4" height="4"/></svg>'
+    )
     const raw = [
       'From: sender@example.com',
       'To: recipient@example.com',

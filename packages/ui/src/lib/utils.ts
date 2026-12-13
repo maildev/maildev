@@ -53,9 +53,7 @@ export function formatSize(bytes: number): string {
 /**
  * Extract display name from email address object
  */
-export function formatEmailAddress(
-  addr: { address?: string; name?: string } | undefined
-): string {
+export function formatEmailAddress(addr: { address?: string; name?: string } | undefined): string {
   if (!addr) return ''
   if (addr.name) {
     return `${addr.name} <${addr.address}>`

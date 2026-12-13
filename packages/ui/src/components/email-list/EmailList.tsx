@@ -40,11 +40,7 @@ export function EmailList() {
         data-testid="email-list-loading"
         className="flex h-32 items-center justify-center text-[hsl(var(--muted-foreground))]"
       >
-        <svg
-          className="mr-2 h-5 w-5 animate-spin"
-          fill="none"
-          viewBox="0 0 24 24"
-        >
+        <svg className="mr-2 h-5 w-5 animate-spin" fill="none" viewBox="0 0 24 24">
           <circle
             className="opacity-25"
             cx="12"
@@ -92,12 +88,7 @@ export function EmailList() {
         data-testid="email-list-empty"
         className="flex h-32 flex-col items-center justify-center gap-2 text-[hsl(var(--muted-foreground))]"
       >
-        <svg
-          className="h-8 w-8"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
+        <svg className="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path
             strokeLinecap="round"
             strokeLinejoin="round"

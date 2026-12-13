@@ -13,7 +13,7 @@ const nodemailer = require('nodemailer')
 
 // Create a transport with MailDev's default receiving port
 const transporter = nodemailer.createTransport({
-  port: 1025
+  port: 1025,
 })
 
 // Messages list
@@ -23,22 +23,23 @@ const messages = [
     to: 'Johnny Utah <johnny.utah@fbi.gov>',
     subject: '100% pure adrenaline!',
     headers: {
-      'X-some-header': 1000
+      'X-some-header': 1000,
     },
     text: 'They only live to get radical.',
-    html: '<!DOCTYPE html><html><head></head><body>' +
-          '<p>They only live to get radical.</p>' +
-          '</body></html>',
+    html:
+      '<!DOCTYPE html><html><head></head><body>' +
+      '<p>They only live to get radical.</p>' +
+      '</body></html>',
     attachments: [
-      { fileName: 'stimulating.txt', content: 'Stimulating', contentType: 'text/plain' }
-    ]
-  }
+      { fileName: 'stimulating.txt', content: 'Stimulating', contentType: 'text/plain' },
+    ],
+  },
 ]
 
 let count = 0
 let timeout
 
-async function sendMessages () {
+async function sendMessages() {
   try {
     for (const message of messages) {
       const result = await transporter.sendMail(message)
@@ -51,7 +52,7 @@ async function sendMessages () {
   }
 }
 
-function loadTest (parallel = 500, delay = 10, limit = null) {
+function loadTest(parallel = 500, delay = 10, limit = null) {
   timeout = setTimeout(async function () {
     await async.times(parallel, sendMessages)
     if (!limit || count <= limit) loadTest()
@@ -60,4 +61,8 @@ function loadTest (parallel = 500, delay = 10, limit = null) {
 }
 
 // Run once if called directly, otherwise export
-if (require.main === module) { loadTest() } else { module.exports = loadTest }
+if (require.main === module) {
+  loadTest()
+} else {
+  module.exports = loadTest
+}

@@ -161,9 +161,7 @@ export async function runInit(options: InitOptions): Promise<void> {
   console.log()
 
   // Generate and write config file
-  const content = options.json
-    ? generateJsonConfig(config)
-    : generateJsConfig(config)
+  const content = options.json ? generateJsonConfig(config) : generateJsConfig(config)
 
   writeFileSync(filepath, content, 'utf-8')
 

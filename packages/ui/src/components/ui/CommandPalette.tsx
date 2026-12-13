@@ -209,7 +209,9 @@ function CommandItem({ command, selected, onSelect, onMouseEnter }: CommandItemP
           <div
             className={cn(
               'truncate text-xs',
-              selected ? 'text-[hsl(var(--primary-foreground))]/70' : 'text-[hsl(var(--muted-foreground))]'
+              selected
+                ? 'text-[hsl(var(--primary-foreground))]/70'
+                : 'text-[hsl(var(--muted-foreground))]'
             )}
           >
             {command.description}

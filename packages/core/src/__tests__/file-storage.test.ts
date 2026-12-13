@@ -130,9 +130,7 @@ describe('FileStorage', () => {
       await storage.initialize()
 
       const relayedAt = new Date('2026-01-02T03:04:05.000Z')
-      await storage.save(
-        createTestEmail('relayed', { relayedAt, relayedTo: ['b@example.com'] })
-      )
+      await storage.save(createTestEmail('relayed', { relayedAt, relayedTo: ['b@example.com'] }))
       await writeEmailFiles('relayed')
 
       expect(existsSync(join(mailDirectory, 'relayed.meta.json'))).toBe(true)

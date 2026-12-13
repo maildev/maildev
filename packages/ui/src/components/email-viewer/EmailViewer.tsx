@@ -13,12 +13,7 @@ export function EmailViewer() {
         data-testid="email-viewer-empty"
         className="flex h-full flex-col items-center justify-center gap-3 text-[hsl(var(--muted-foreground))]"
       >
-        <svg
-          className="h-16 w-16"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
+        <svg className="h-16 w-16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -37,11 +32,7 @@ export function EmailViewer() {
         data-testid="email-viewer-loading"
         className="flex h-full items-center justify-center text-[hsl(var(--muted-foreground))]"
       >
-        <svg
-          className="mr-2 h-5 w-5 animate-spin"
-          fill="none"
-          viewBox="0 0 24 24"
-        >
+        <svg className="mr-2 h-5 w-5 animate-spin" fill="none" viewBox="0 0 24 24">
           <circle
             className="opacity-25"
             cx="12"

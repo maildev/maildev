@@ -8,7 +8,13 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { readFile } from 'node:fs/promises'
 import { MemoryStorage, FileStorage, type Storage } from '@maildev/core'
-import { createSMTPServer, type SMTPServer, type RelayConfig, type AutoRelayConfig, type RelayRule } from '@maildev/smtp'
+import {
+  createSMTPServer,
+  type SMTPServer,
+  type RelayConfig,
+  type AutoRelayConfig,
+  type RelayRule,
+} from '@maildev/smtp'
 import { createAPIServer, type APIServer } from '@maildev/api'
 import { registerUI } from '@maildev/ui/server'
 import type { MailDevConfig } from '../config/types.js'
@@ -148,7 +154,8 @@ export class Orchestrator {
     // 8. Create and start API server (unless disabled)
     if (!this.config.disableWeb) {
       // Normalize basePath: '/' should become empty string, remove trailing slashes
-      const basePath = this.config.basePathname === '/' ? '' : this.config.basePathname.replace(/\/$/, '')
+      const basePath =
+        this.config.basePathname === '/' ? '' : this.config.basePathname.replace(/\/$/, '')
 
       const apiOptions: Parameters<typeof createAPIServer>[0] = {
         port: this.config.web,
@@ -182,7 +189,9 @@ export class Orchestrator {
       await registerUI(this.api.server, { basePath })
       await this.api.listen()
       const apiAddress = this.api.getAddress()
-      this.logger.debug(`API server started on ${apiAddress?.host ?? this.config.webIp}:${apiAddress?.port ?? this.config.web}`)
+      this.logger.debug(
+        `API server started on ${apiAddress?.host ?? this.config.webIp}:${apiAddress?.port ?? this.config.web}`
+      )
     }
 
     this.running = true

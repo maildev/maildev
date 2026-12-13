@@ -102,7 +102,10 @@ ${text}${html}${attachmentList}`
 /**
  * Search and filter emails
  */
-async function searchEmails(dataSource: EmailDataSource, options: SearchOptions = {}): Promise<Email[]> {
+async function searchEmails(
+  dataSource: EmailDataSource,
+  options: SearchOptions = {}
+): Promise<Email[]> {
   const emails = await dataSource.getEmails()
   let filtered = emails
 
@@ -113,23 +116,21 @@ async function searchEmails(dataSource: EmailDataSource, options: SearchOptions 
       (e) =>
         e.subject?.toLowerCase().includes(q) ||
         e.text?.toLowerCase().includes(q) ||
-        e.from?.some((a) => a.address?.toLowerCase().includes(q) || a.name?.toLowerCase().includes(q)) ||
+        e.from?.some(
+          (a) => a.address?.toLowerCase().includes(q) || a.name?.toLowerCase().includes(q)
+        ) ||
         e.to?.some((a) => a.address?.toLowerCase().includes(q) || a.name?.toLowerCase().includes(q))
     )
   }
 
   if (options.from) {
     const from = options.from.toLowerCase()
-    filtered = filtered.filter((e) =>
-      e.from?.some((a) => a.address?.toLowerCase().includes(from))
-    )
+    filtered = filtered.filter((e) => e.from?.some((a) => a.address?.toLowerCase().includes(from)))
   }
 
   if (options.to) {
     const to = options.to.toLowerCase()
-    filtered = filtered.filter((e) =>
-      e.to?.some((a) => a.address?.toLowerCase().includes(to))
-    )
+    filtered = filtered.filter((e) => e.to?.some((a) => a.address?.toLowerCase().includes(to)))
   }
 
   if (options.subject) {
@@ -178,9 +179,7 @@ async function getStats(dataSource: EmailDataSource) {
   const unreadCount = emails.filter((e) => !e.read).length
 
   // Sort by time to get newest/oldest
-  const sorted = [...emails].sort(
-    (a, b) => new Date(b.time).getTime() - new Date(a.time).getTime()
-  )
+  const sorted = [...emails].sort((a, b) => new Date(b.time).getTime() - new Date(a.time).getTime())
 
   const newestTime = sorted[0]?.time
   const oldestTime = sorted[sorted.length - 1]?.time
@@ -188,8 +187,8 @@ async function getStats(dataSource: EmailDataSource) {
   return {
     emailCount: emails.length,
     unreadCount,
-    newestEmail: newestTime instanceof Date ? newestTime.toISOString() : newestTime ?? null,
-    oldestEmail: oldestTime instanceof Date ? oldestTime.toISOString() : oldestTime ?? null,
+    newestEmail: newestTime instanceof Date ? newestTime.toISOString() : (newestTime ?? null),
+    oldestEmail: oldestTime instanceof Date ? oldestTime.toISOString() : (oldestTime ?? null),
   }
 }
 
@@ -267,7 +266,8 @@ export function registerMCPHandlers(
         },
         {
           name: 'maildev_get_email',
-          description: 'Get full details of a specific email by ID, including content and attachments.',
+          description:
+            'Get full details of a specific email by ID, including content and attachments.',
           inputSchema: {
             type: 'object',
             properties: {
@@ -344,7 +344,9 @@ export function registerMCPHandlers(
             return { content: [{ type: 'text', text: 'No emails found matching the criteria.' }] }
           }
 
-          const formatted = emails.map((email) => formatEmailSummary(email, webUrl)).join('\n\n---\n\n')
+          const formatted = emails
+            .map((email) => formatEmailSummary(email, webUrl))
+            .join('\n\n---\n\n')
           return {
             content: [{ type: 'text', text: `Found ${emails.length} email(s):\n\n${formatted}` }],
           }
@@ -369,7 +371,9 @@ export function registerMCPHandlers(
             return { content: [{ type: 'text', text: formatEmailFull(firstEmail, webUrl) }] }
           }
 
-          const formatted = emails.map((email) => formatEmailFull(email, webUrl)).join('\n\n===\n\n')
+          const formatted = emails
+            .map((email) => formatEmailFull(email, webUrl))
+            .join('\n\n===\n\n')
           return { content: [{ type: 'text', text: formatted }] }
         }
 

@@ -26,7 +26,7 @@ const BODY_SIZE = Number(process.env.BODY ?? 12000)
 const FILLER = 'Look at it! Once in a lifetime opportunity, man! '
 const REPEATS = Math.ceil(BODY_SIZE / FILLER.length)
 
-function makeEmail (index) {
+function makeEmail(index) {
   // Built per email rather than shared, so heap numbers reflect what a real
   // inbox of distinct messages actually costs
   const body = `Message ${index}. ` + FILLER.repeat(REPEATS)
@@ -45,15 +45,15 @@ function makeEmail (index) {
     attachments: [],
     envelope: {
       from: { address: `sender${index % 50}@example.com` },
-      to: [{ address: 'johnny.utah@fbi.gov' }]
+      to: [{ address: 'johnny.utah@fbi.gov' }],
     },
     calculatedBcc: [],
     html: `<!DOCTYPE html><html><body><p>${body}</p></body></html>`,
-    text: body
+    text: body,
   }
 }
 
-async function time (label, fn) {
+async function time(label, fn) {
   const started = performance.now()
   const result = await fn()
   const elapsed = performance.now() - started
@@ -61,17 +61,17 @@ async function time (label, fn) {
   return result
 }
 
-function size (bytes) {
+function size(bytes) {
   return bytes >= 1024 * 1024
     ? `${(bytes / 1024 / 1024).toFixed(1)} MB`
     : `${(bytes / 1024).toFixed(1)} KB`
 }
 
-function payload (bytes) {
+function payload(bytes) {
   console.log(`  ${''.padEnd(44)} ${size(bytes).padStart(12)}  payload`)
 }
 
-async function main () {
+async function main() {
   const storage = new MemoryStorage()
   await storage.initialize()
 

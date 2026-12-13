@@ -43,24 +43,24 @@ import { MailDev } from 'maildev'
 
 const maildev = new MailDev({
   // SMTP Server
-  smtp: 1025,              // SMTP port (default: 1025)
-  ip: '::',                // SMTP bind address (default: '::')
+  smtp: 1025, // SMTP port (default: 1025)
+  ip: '::', // SMTP bind address (default: '::')
 
   // Web/API Server
-  web: 1080,               // Web UI port (default: 1080)
-  webIp: '0.0.0.0',        // Web bind address (default: '0.0.0.0')
-  disableWeb: false,       // Disable web interface
-  basePathname: '/',       // Base path for web interface
+  web: 1080, // Web UI port (default: 1080)
+  webIp: '0.0.0.0', // Web bind address (default: '0.0.0.0')
+  disableWeb: false, // Disable web interface
+  basePathname: '/', // Base path for web interface
 
   // Storage
-  mailDirectory: '/tmp/maildev',  // Persist emails to disk (optional)
-  maxEmails: 0,            // Keep at most this many emails (0 = unlimited, default)
+  mailDirectory: '/tmp/maildev', // Persist emails to disk (optional)
+  maxEmails: 0, // Keep at most this many emails (0 = unlimited, default)
 
   // Authentication
-  incomingUser: 'user',    // SMTP auth username
-  incomingPass: 'pass',    // SMTP auth password
-  webUser: 'admin',        // Web UI username
-  webPass: 'admin',        // Web UI password
+  incomingUser: 'user', // SMTP auth username
+  incomingPass: 'pass', // SMTP auth password
+  webUser: 'admin', // Web UI username
+  webPass: 'admin', // Web UI password
 
   // Relay (outgoing mail)
   outgoingHost: 'smtp.example.com',
@@ -68,7 +68,7 @@ const maildev = new MailDev({
   outgoingUser: 'user',
   outgoingPass: 'pass',
   outgoingSecure: true,
-  autoRelay: true,         // Auto-forward emails
+  autoRelay: true, // Auto-forward emails
 
   // Logging
   verbose: false,
@@ -76,13 +76,14 @@ const maildev = new MailDev({
   logMailContents: false,
 
   // MCP (Claude integration)
-  mcp: true,               // Enable MCP server at /mcp endpoint
+  mcp: true, // Enable MCP server at /mcp endpoint
 })
 ```
 
 ### Methods
 
 **start()** - Start all servers (async)
+
 ```typescript
 const servers = await maildev.start()
 // servers.smtp - SMTP server instance
@@ -91,11 +92,13 @@ const servers = await maildev.start()
 ```
 
 **stop()** - Stop all servers gracefully (async)
+
 ```typescript
 await maildev.stop()
 ```
 
 **isRunning()** - Check if servers are running
+
 ```typescript
 if (maildev.isRunning()) {
   console.log('MailDev is running')
@@ -103,6 +106,7 @@ if (maildev.isRunning()) {
 ```
 
 **getServers()** - Get server instances
+
 ```typescript
 const servers = maildev.getServers()
 ```
@@ -135,8 +139,8 @@ The API server's accessors return `null` until it is listening.
 const maildev = new MailDev({ smtp: 0, web: 0 })
 const { smtp, api } = await maildev.start()
 
-const smtpPort = smtp.getPort()          // OS-assigned SMTP port
-const webPort = api?.getPort()           // OS-assigned web/API port
+const smtpPort = smtp.getPort() // OS-assigned SMTP port
+const webPort = api?.getPort() // OS-assigned web/API port
 ```
 
 ## Working with Emails
@@ -152,7 +156,7 @@ const { smtp } = await maildev.start()
 smtp.on('new', (email) => {
   console.log('New email received!')
   console.log('From:', email.from[0].address)
-  console.log('To:', email.to.map(t => t.address).join(', '))
+  console.log('To:', email.to.map((t) => t.address).join(', '))
   console.log('Subject:', email.subject)
   console.log('Text:', email.text)
   console.log('HTML:', email.html)
@@ -190,8 +194,8 @@ the size of the store.
 const { items, total, unread } = await servers.storage.list({
   skip: 0,
   limit: 50,
-  search: 'welcome',   // optional: subject, participants and body text
-  sort: 'desc',        // 'desc' (default) is newest first
+  search: 'welcome', // optional: subject, participants and body text
+  sort: 'desc', // 'desc' (default) is newest first
 })
 ```
 
@@ -282,8 +286,8 @@ interface Email {
   priority?: 'high' | 'normal' | 'low'
   attachments: Attachment[]
   envelope: Envelope
-  relayedAt?: Date      // when the email was last successfully relayed
-  relayedTo?: string[]  // recipients delivered to on the last successful relay
+  relayedAt?: Date // when the email was last successfully relayed
+  relayedTo?: string[] // recipients delivered to on the last successful relay
 }
 
 interface Address {
@@ -332,7 +336,7 @@ const { smtp } = await maildev.start()
 
 // Relay a specific email
 smtp.on('new', async (email) => {
-  if (email.to.some(t => t.address === 'important@example.com')) {
+  if (email.to.some((t) => t.address === 'important@example.com')) {
     await smtp.relayEmail(email.id)
     console.log('Email relayed!')
   }
@@ -360,7 +364,7 @@ const maildev = new MailDev({
   outgoingPort: 587,
   outgoingUser: 'user',
   outgoingPass: 'pass',
-  autoRelay: true,  // Relay all emails automatically
+  autoRelay: true, // Relay all emails automatically
 })
 ```
 
@@ -372,7 +376,7 @@ const maildev = new MailDev({
   outgoingPort: 587,
   outgoingUser: 'user',
   outgoingPass: 'pass',
-  autoRelay: 'catch-all@example.com',  // Override recipient
+  autoRelay: 'catch-all@example.com', // Override recipient
 })
 ```
 
@@ -381,6 +385,7 @@ const maildev = new MailDev({
 The SMTP server emits the following events:
 
 ### 'new'
+
 Emitted when a new email is received.
 
 ```typescript
@@ -390,6 +395,7 @@ smtp.on('new', (email: Email) => {
 ```
 
 ### 'delete'
+
 Emitted when an email is deleted.
 
 ```typescript
@@ -399,6 +405,7 @@ smtp.on('delete', (data: { id: string }) => {
 ```
 
 ### 'error'
+
 Emitted on server errors.
 
 ```typescript
@@ -408,6 +415,7 @@ smtp.on('error', (error: Error) => {
 ```
 
 ### 'close'
+
 Emitted when the server is closed.
 
 ```typescript
@@ -512,10 +520,13 @@ import { createProxyMiddleware } from 'http-proxy-middleware'
 
 const app = express()
 
-app.use('/maildev', createProxyMiddleware({
-  target: 'http://localhost:3001',
-  ws: true,
-}))
+app.use(
+  '/maildev',
+  createProxyMiddleware({
+    target: 'http://localhost:3001',
+    ws: true,
+  })
+)
 
 app.listen(3000)
 // MailDev accessible at http://localhost:3000/maildev
@@ -537,16 +548,9 @@ import type {
   ListResult,
 } from 'maildev'
 
-import type {
-  SMTPServer,
-  SMTPServerOptions,
-  RelayConfig,
-} from '@maildev/smtp'
+import type { SMTPServer, SMTPServerOptions, RelayConfig } from '@maildev/smtp'
 
-import type {
-  APIServer,
-  APIServerOptions,
-} from '@maildev/api'
+import type { APIServer, APIServerOptions } from '@maildev/api'
 ```
 
 ## Migration from v2
@@ -562,26 +566,28 @@ import type {
 ### Example Migration
 
 **v2 (callbacks):**
+
 ```javascript
 const MailDev = require('maildev')
 
 const maildev = new MailDev()
 
-maildev.listen(function(err) {
+maildev.listen(function (err) {
   if (err) throw err
   console.log('MailDev running')
 })
 
-maildev.on('new', function(email) {
+maildev.on('new', function (email) {
   console.log('New email:', email.subject)
 })
 
-maildev.getAllEmail(function(err, emails) {
+maildev.getAllEmail(function (err, emails) {
   console.log('Total:', emails.length)
 })
 ```
 
 **v3 (async/await):**
+
 ```typescript
 import { MailDev } from 'maildev'
 

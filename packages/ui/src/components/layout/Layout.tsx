@@ -29,10 +29,7 @@ export function Layout() {
   }, [isRefreshing, showLoadingBar])
 
   return (
-    <div
-      data-testid="app"
-      className="flex h-screen flex-col bg-[hsl(var(--background))]"
-    >
+    <div data-testid="app" className="flex h-screen flex-col bg-[hsl(var(--background))]">
       {/* Global loading bar. Kept mounted and toggled via opacity so background
           refreshes don't add/remove a DOM node (which caused a reflow every few
           seconds). Can be turned off entirely in Settings. */}

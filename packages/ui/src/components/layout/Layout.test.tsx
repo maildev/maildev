@@ -11,7 +11,9 @@ vi.mock('../../hooks/useEmails', () => ({
 // Stub the heavy children so we only exercise Layout's own markup.
 vi.mock('./Header', () => ({ Header: () => <div data-testid="header-stub" /> }))
 vi.mock('./Sidebar', () => ({ Sidebar: () => <div data-testid="sidebar-stub" /> }))
-vi.mock('../email-viewer/EmailViewer', () => ({ EmailViewer: () => <div data-testid="viewer-stub" /> }))
+vi.mock('../email-viewer/EmailViewer', () => ({
+  EmailViewer: () => <div data-testid="viewer-stub" />,
+}))
 
 import { Layout } from './Layout'
 import { useUIStore } from '../../stores/ui'

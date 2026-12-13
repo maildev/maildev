@@ -1,43 +1,190 @@
 name: CI
 
 on:
-  push:
-    branches: [main, v3]
   pull_request:
-    branches: [main, v3]
+    branches: [main]
+
+concurrency:
+  group: ci-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
   build:
     name: Build & Test
+    permissions:
+      contents: read
+      pull-requests: write
+    outputs:
+      decision: ${{ steps.report.outputs.decision }}
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        node-version: [20.x, 22.x, 24.x]
+
+    defaults:
+      run:
+        shell: bash .github/scripts/capture-ci-output.sh {0}
 
     steps:
       - name: Checkout code
+        id: checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Install pnpm
+        id: pnpm
         uses: pnpm/action-setup@v4
 
-      - name: Setup Node.js ${{ matrix.node-version }}
+      - name: Setup Node.js
+        id: node
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node-version }}
-          cache: 'pnpm'
+          node-version: 22.x
+          cache: pnpm
 
       - name: Install dependencies
-        run: pnpm install
+        id: install
+        if: ${{ !cancelled() }}
+        run: pnpm install --frozen-lockfile
 
-      - name: Build packages
-        run: pnpm build
+      - name: Check formatting
+        id: format
+        if: ${{ !cancelled() }}
+        run: pnpm format:check
 
       - name: Run linter
+        id: lint
+        if: ${{ !cancelled() }}
         run: pnpm lint
 
       - name: Type check
+        id: typecheck
+        if: ${{ !cancelled() }}
         run: pnpm typecheck
 
+      - name: Build packages
+        id: build
+        if: ${{ !cancelled() }}
+        run: pnpm build
+
       - name: Run tests
+        id: test
+        if: ${{ !cancelled() }}
         run: pnpm test
+
+      - id: report
+        name: Update PR report
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        uses: actions/github-script@v7
+        env:
+          CI_STEPS: ${{ toJSON(steps) }}
+        with:
+          script: |
+            await require('./.github/scripts/publish-ci-report.cjs')({
+              github, context, core, status: '${{ job.status }}'
+            })
+
+      - name: Save CI history
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-report-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/ci-report.json
+          retention-days: 7
+
+  heal:
+    needs: build
+    if: >-
+      ${{ !cancelled() && needs.build.result == 'failure' &&
+          needs.build.outputs.decision == 'heal' &&
+          github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: ci-healer
+    outputs:
+      should_commit: ${{ steps.diagnose.outputs.should_commit }}
+    steps:
+      - name: Load trusted controller
+        uses: actions/checkout@v4
+        with: &controller
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+          sparse-checkout: .github
+
+      - name: Install pnpm for verification
+        uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+
+      - name: Download verified Pi standalone binary
+        env:
+          PI_VERSION: 1.10.0
+          PI_SHA256: 9d3ab63c88f9974b74526b206592f50b2ef6e5858a5016d174a0234b28a6bd82
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o pi.tar.gz \
+            "https://github.com/earendil-works/pi/releases/download/v$PI_VERSION/pi-linux-x64.tar.gz"
+          echo "$PI_SHA256  pi.tar.gz" | sha256sum --check
+          tar -xzf pi.tar.gz
+          echo "$RUNNER_TEMP/pi" >> "$GITHUB_PATH"
+
+      - name: Check out PR for direct verification
+        uses: actions/checkout@v4
+        with: &source
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: source
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: ci-report-${{ github.run_attempt }}
+          path: input
+
+      - name: Diagnose and verify
+        id: diagnose
+        timeout-minutes: 6
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+        run: node .github/scripts/repair-and-verify.mjs
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: healing-${{ github.run_attempt }}
+          path: healing.json
+          if-no-files-found: error
+          retention-days: 7
+
+  apply:
+    needs: heal
+    if: ${{ !cancelled() && needs.heal.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    environment: ci-apply
+    steps:
+      - uses: actions/checkout@v4
+        with: *controller
+
+      - uses: actions/checkout@v4
+        with: *source
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: healing-${{ github.run_attempt }}
+          path: input
+
+      - name: Publish outcome and optionally commit
+        uses: actions/github-script@v7
+        env:
+          HEAL_TOKEN: ${{ needs.heal.outputs.should_commit == 'true' && secrets.HEAL_TOKEN || '' }}
+        with:
+          script: |
+            await require('./.github/scripts/publish-repair.cjs')({github, context, core})

@@ -23,42 +23,52 @@ const formHtml = fs.readFileSync(path.join(__dirname, './resources/simple-form.h
 
 // Create a transport with MailDev's default receiving port
 const transporter = nodemailer.createTransport({
-  port: 1025
+  port: 1025,
 })
 
 // Messages list
 const messages = [
-
   // Email w/ simple attachment and basic header
   {
     from: 'Angelo Pappas <angelo.pappas@fbi.gov>',
     to: 'Johnny Utah <johnny.utah@fbi.gov>',
     subject: 'The ex-presidents are surfers',
     headers: {
-      'X-some-header': 1000
+      'X-some-header': 1000,
     },
     text: 'The wax at the bank was surfer wax!!!',
-    html: '<!DOCTYPE html><html><head></head><body>' +
-          '<script type=\'text/javascript\'>alert("Hello World")</script>' +
-          '<p>The wax at the bank was surfer wax!!!</p>' +
-          '</body></html>',
+    html:
+      '<!DOCTYPE html><html><head></head><body>' +
+      '<script type=\'text/javascript\'>alert("Hello World")</script>' +
+      '<p>The wax at the bank was surfer wax!!!</p>' +
+      '</body></html>',
     attachments: [
-      { fileName: 'notes.txt', content: 'Info on surf board wax', contentType: 'text/plain' }
-    ]
+      { fileName: 'notes.txt', content: 'Info on surf board wax', contentType: 'text/plain' },
+    ],
   },
 
   // Email w/ simple attachment and basic header
   {
     from: 'Angelo Pappas <angelo.pappas@fbi.gov>',
-    to: ['Johnny Long Name Utah <johnny.long.email.address.utah@fbi.gov>', 'Johnny Utah <johnny.utah@fbi.gov>', 'Bodhi <bodhi@gmail.com>'],
-    subject: 'Look at it! It\'s a once in a lifetime opportunity, man! Let me go out there and let me get one wave, just one wave before you take me in.',
+    to: [
+      'Johnny Long Name Utah <johnny.long.email.address.utah@fbi.gov>',
+      'Johnny Utah <johnny.utah@fbi.gov>',
+      'Bodhi <bodhi@gmail.com>',
+    ],
+    subject:
+      "Look at it! It's a once in a lifetime opportunity, man! Let me go out there and let me get one wave, just one wave before you take me in.",
     headers: {
-      'X-some-header': 1000
+      'X-some-header': 1000,
     },
-    text: 'Look at it! It\'s a once in a lifetime opportunity, man! Let me go out there and let me get one wave, just one wave before you take me in. I mean, come on man, where I am I gonna go? Cliffs on both sides! I\'m not gonna paddle my way to New Zealand! Come on, compadre. Come on!\n'.repeat(100),
-    html: '<!DOCTYPE html><html><head></head><body>' +
-          '<p>Look at it! It\'s a once in a lifetime opportunity, man! Let me go out there and let me get one wave, just one wave before you take me in. I mean, come on man, where I am I gonna go? Cliffs on both sides! I\'m not gonna paddle my way to New Zealand! Come on, compadre. Come on!</p>'.repeat(100) +
-          '</body></html>'
+    text: "Look at it! It's a once in a lifetime opportunity, man! Let me go out there and let me get one wave, just one wave before you take me in. I mean, come on man, where I am I gonna go? Cliffs on both sides! I'm not gonna paddle my way to New Zealand! Come on, compadre. Come on!\n".repeat(
+      100
+    ),
+    html:
+      '<!DOCTYPE html><html><head></head><body>' +
+      "<p>Look at it! It's a once in a lifetime opportunity, man! Let me go out there and let me get one wave, just one wave before you take me in. I mean, come on man, where I am I gonna go? Cliffs on both sides! I'm not gonna paddle my way to New Zealand! Come on, compadre. Come on!</p>".repeat(
+        100
+      ) +
+      '</body></html>',
   },
 
   // Plain text email
@@ -66,7 +76,7 @@ const messages = [
     from: 'Johnny Utah <johnny.utah@fbi.gov>',
     to: 'Angelo Pappas <angelo.pappas@fbi.gov>',
     subject: 'You were right.',
-    text: 'They are surfers.'
+    text: 'They are surfers.',
   },
 
   // HTML email w/ image
@@ -74,13 +84,14 @@ const messages = [
     from: 'Bodhi <bodhi@gmail.com>',
     to: 'Johnny Utah <johnny.utah@fbi.gov>',
     subject: 'The ultimate price',
-    text: 'If you want the ultimate, you\'ve got to be willing to pay the ultimate price. \nIt\'s not tragic to die doing what you love.',
-    html: '<!DOCTYPE html><html><head></head><body style="background:#eee;font-family:sans-serif;padding:2em 2em">' +
-          '<h1>Point Break</h1>' +
-          '<img src="http://farm8.staticflickr.com/7337/11784709785_bbed9bae7d_m.jpg">' +
-          '<p>If you want the ultimate, you\'ve got to be willing to pay the ultimate price. <br>It\'s not tragic to die doing what you love.</p>' +
-          '<p><strong>- Bodhi</strong></p>' +
-          '</body></html>'
+    text: "If you want the ultimate, you've got to be willing to pay the ultimate price. \nIt's not tragic to die doing what you love.",
+    html:
+      '<!DOCTYPE html><html><head></head><body style="background:#eee;font-family:sans-serif;padding:2em 2em">' +
+      '<h1>Point Break</h1>' +
+      '<img src="http://farm8.staticflickr.com/7337/11784709785_bbed9bae7d_m.jpg">' +
+      "<p>If you want the ultimate, you've got to be willing to pay the ultimate price. <br>It's not tragic to die doing what you love.</p>" +
+      '<p><strong>- Bodhi</strong></p>' +
+      '</body></html>',
   },
 
   // Email with mutliple to, cc & bcc
@@ -90,7 +101,7 @@ const messages = [
     cc: ['Johnny Third <johnny.third@fbi.gov>', 'Johnny Fourth <johnny.fourth@fbi.gov>'],
     bcc: ['Johnny Fifth <johnny.fifth@fbi.gov>', 'Johnny Sixth <johnny.sixth@fbi.gov>'],
     subject: '100% pure adrenaline!',
-    text: 'This is stimulating, but we\'re out of here.'
+    text: "This is stimulating, but we're out of here.",
   },
 
   // Email with big list of naughty strings
@@ -99,7 +110,7 @@ const messages = [
     to: 'Johnny Utah <johnny.utah@fbi.gov>',
     subject: 'Naughty!',
     text: blns,
-    html: '<!DOCTYPE html><html><head></head><body>' + blns + '</body></html>'
+    html: '<!DOCTYPE html><html><head></head><body>' + blns + '</body></html>',
   },
 
   //
@@ -108,7 +119,7 @@ const messages = [
     to: 'Johnny Utah <johnny.utah@fbi.gov>',
     subject: 'Have a sample of this',
     text: utf8sampler,
-    html: utf8sampler
+    html: utf8sampler,
   },
 
   // Email with styled table
@@ -116,7 +127,7 @@ const messages = [
     from: 'johnny.rotten@sexpistols.uk',
     to: 'sid.vicious@sexpistols.uk',
     subject: 'Test html with styled table',
-    html: punkBandsHtml
+    html: punkBandsHtml,
   },
 
   // Email with form
@@ -124,7 +135,7 @@ const messages = [
     from: 'Bodhi <bodhi@gmail.com>',
     to: 'Johnny Utah <johnny.utah@fbi.gov>',
     subject: 'Test html with form',
-    html: formHtml
+    html: formHtml,
   },
 
   //
@@ -154,13 +165,14 @@ const messages = [
     text: 'This test is only for subject.'
   }
   */
-
 ]
 
-function sendEmails (logErrors) {
+function sendEmails(logErrors) {
   messages.forEach(function (message) {
     transporter.sendMail(message, function (err, info) {
-      if (logErrors && err) { return console.log('Test email error: ', err) }
+      if (logErrors && err) {
+        return console.log('Test email error: ', err)
+      }
       if (info) {
         console.log('Test email sent: ' + info.response)
       }
@@ -169,4 +181,8 @@ function sendEmails (logErrors) {
 }
 
 // Run once if called directly, otherwise export
-if (require.main === module) { sendEmails(true) } else { module.exports = sendEmails }
+if (require.main === module) {
+  sendEmails(true)
+} else {
+  module.exports = sendEmails
+}

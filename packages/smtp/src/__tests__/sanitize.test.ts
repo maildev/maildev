@@ -67,9 +67,7 @@ describe('replaceCidReferences', () => {
 
   it('should replace cid references with URLs', () => {
     const html = '<img src="cid:image123">'
-    const attachments = [
-      { contentId: 'image123', generatedFileName: 'abc.png' },
-    ]
+    const attachments = [{ contentId: 'image123', generatedFileName: 'abc.png' }]
 
     const result = replaceCidReferences(html, 'email1', attachments)
 
@@ -79,9 +77,7 @@ describe('replaceCidReferences', () => {
 
   it('should handle single quotes around cid', () => {
     const html = "<img src='cid:image123'>"
-    const attachments = [
-      { contentId: 'image123', generatedFileName: 'abc.png' },
-    ]
+    const attachments = [{ contentId: 'image123', generatedFileName: 'abc.png' }]
 
     const result = replaceCidReferences(html, 'email1', attachments)
 
@@ -90,9 +86,7 @@ describe('replaceCidReferences', () => {
 
   it('should include baseUrl when provided', () => {
     const html = '<img src="cid:image123">'
-    const attachments = [
-      { contentId: 'image123', generatedFileName: 'abc.png' },
-    ]
+    const attachments = [{ contentId: 'image123', generatedFileName: 'abc.png' }]
 
     const result = replaceCidReferences(html, 'email1', attachments, 'example.com')
 
@@ -101,9 +95,7 @@ describe('replaceCidReferences', () => {
 
   it('should include basePath when MailDev is mounted under a subpath', () => {
     const html = '<img src="cid:image123">'
-    const attachments = [
-      { contentId: 'image123', generatedFileName: 'abc.png' },
-    ]
+    const attachments = [{ contentId: 'image123', generatedFileName: 'abc.png' }]
 
     const result = replaceCidReferences(html, 'email1', attachments, undefined, '/mail')
 
@@ -112,9 +104,7 @@ describe('replaceCidReferences', () => {
 
   it('should normalize a basePath given with or without slashes', () => {
     const html = '<img src="cid:image123">'
-    const attachments = [
-      { contentId: 'image123', generatedFileName: 'abc.png' },
-    ]
+    const attachments = [{ contentId: 'image123', generatedFileName: 'abc.png' }]
 
     for (const basePath of ['mail', '/mail', '/mail/']) {
       const result = replaceCidReferences(html, 'email1', attachments, undefined, basePath)
@@ -152,9 +142,7 @@ describe('replaceCidReferences', () => {
 
   it('should URL encode attachment filenames', () => {
     const html = '<img src="cid:image123">'
-    const attachments = [
-      { contentId: 'image123', generatedFileName: 'file name.png' },
-    ]
+    const attachments = [{ contentId: 'image123', generatedFileName: 'file name.png' }]
 
     const result = replaceCidReferences(html, 'email1', attachments)
 
@@ -176,9 +164,7 @@ describe('replaceCidReferences', () => {
 
   it('should strip angle brackets from stored contentId when matching', () => {
     const html = '<img src="cid:image123@host">'
-    const attachments = [
-      { contentId: '<image123@host>', generatedFileName: 'abc.png' },
-    ]
+    const attachments = [{ contentId: '<image123@host>', generatedFileName: 'abc.png' }]
 
     const result = replaceCidReferences(html, 'email1', attachments)
 
@@ -188,9 +174,7 @@ describe('replaceCidReferences', () => {
 
   it('should strip angle brackets with single-quoted src', () => {
     const html = "<img src='cid:image123@host'>"
-    const attachments = [
-      { contentId: '<image123@host>', generatedFileName: 'abc.png' },
-    ]
+    const attachments = [{ contentId: '<image123@host>', generatedFileName: 'abc.png' }]
 
     const result = replaceCidReferences(html, 'email1', attachments)
 
@@ -200,9 +184,7 @@ describe('replaceCidReferences', () => {
 
   it('should strip angle brackets and rewrite under a base path', () => {
     const html = '<img src="cid:svg-part@maildev.test">'
-    const attachments = [
-      { contentId: '<svg-part@maildev.test>', generatedFileName: 'abc.svg' },
-    ]
+    const attachments = [{ contentId: '<svg-part@maildev.test>', generatedFileName: 'abc.svg' }]
 
     const result = replaceCidReferences(html, 'email1', attachments, undefined, '/mail')
 
@@ -212,9 +194,7 @@ describe('replaceCidReferences', () => {
 
   it('should tolerate whitespace around the bracketed contentId', () => {
     const html = '<img src="cid:image123">'
-    const attachments = [
-      { contentId: '< image123 >', generatedFileName: 'abc.png' },
-    ]
+    const attachments = [{ contentId: '< image123 >', generatedFileName: 'abc.png' }]
 
     const result = replaceCidReferences(html, 'email1', attachments)
 

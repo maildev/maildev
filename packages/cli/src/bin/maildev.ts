@@ -93,36 +93,37 @@ program.action(async (options: CLIOptions) => {
     const protocol = config.https ? 'https' : 'http'
     const webUrl = `${protocol}://${config.webIp === '0.0.0.0' ? 'localhost' : config.webIp}:${config.web}${config.basePathname}`
 
-    logger.banner([
-      'MailDev',
-      `  Version: ${VERSION}`,
-      '',
-      '  SMTP Server',
-      `    Address: ${config.ip}`,
-      `    Port:    ${config.smtp}`,
-      config.incomingUser ? '    Auth:    Enabled' : '',
-      config.incomingSecure ? '    TLS:     Enabled' : '',
-      '',
-      ...(config.disableWeb
-        ? ['  Web Interface: Disabled']
-        : [
-            '  Web Interface',
-            `    URL:     ${webUrl}`,
-            config.webUser ? '    Auth:    Enabled' : '',
-            config.mcp ? `    MCP:     ${webUrl}mcp` : '',
-          ]),
-      '',
-      ...(config.outgoingHost
-        ? [
-            '  Relay',
-            `    Host:    ${config.outgoingHost}:${config.outgoingPort || 25}`,
-            config.autoRelay ? '    Auto:    Enabled' : '',
-          ]
-        : []),
-      '',
-      '  Press Ctrl+C to stop',
-    ].filter(Boolean))
-
+    logger.banner(
+      [
+        'MailDev',
+        `  Version: ${VERSION}`,
+        '',
+        '  SMTP Server',
+        `    Address: ${config.ip}`,
+        `    Port:    ${config.smtp}`,
+        config.incomingUser ? '    Auth:    Enabled' : '',
+        config.incomingSecure ? '    TLS:     Enabled' : '',
+        '',
+        ...(config.disableWeb
+          ? ['  Web Interface: Disabled']
+          : [
+              '  Web Interface',
+              `    URL:     ${webUrl}`,
+              config.webUser ? '    Auth:    Enabled' : '',
+              config.mcp ? `    MCP:     ${webUrl}mcp` : '',
+            ]),
+        '',
+        ...(config.outgoingHost
+          ? [
+              '  Relay',
+              `    Host:    ${config.outgoingHost}:${config.outgoingPort || 25}`,
+              config.autoRelay ? '    Auto:    Enabled' : '',
+            ]
+          : []),
+        '',
+        '  Press Ctrl+C to stop',
+      ].filter(Boolean)
+    )
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     logger.error(message)

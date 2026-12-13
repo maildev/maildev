@@ -41,10 +41,7 @@ export function useEmailList() {
   })
 
   const pages = query.data?.pages
-  const items: EmailSummary[] = useMemo(
-    () => pages?.flatMap((page) => page.items) ?? [],
-    [pages]
-  )
+  const items: EmailSummary[] = useMemo(() => pages?.flatMap((page) => page.items) ?? [], [pages])
 
   // Counts come from the most recent page, so they reflect the latest fetch
   const latest = pages?.[pages.length - 1]
@@ -246,4 +243,3 @@ export function useRefreshEmails() {
     isRefreshing: fetchingCount > 0,
   }
 }
-

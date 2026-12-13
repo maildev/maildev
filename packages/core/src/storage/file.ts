@@ -17,8 +17,7 @@ export class FileStorage extends MemoryStorage {
 
   constructor(options: StorageOptions = {}) {
     super(options)
-    this.mailDirectory =
-      options.mailDirectory || join(tmpdir(), `maildev-${process.pid}`)
+    this.mailDirectory = options.mailDirectory || join(tmpdir(), `maildev-${process.pid}`)
   }
 
   /**
@@ -62,11 +61,7 @@ export class FileStorage extends MemoryStorage {
     // the sidecar in step without needing partial updates.
     const metadata = this.buildMetadata(email)
     if (metadata) {
-      await writeFile(
-        this.getMetadataPath(email.id),
-        JSON.stringify(metadata),
-        'utf8'
-      )
+      await writeFile(this.getMetadataPath(email.id), JSON.stringify(metadata), 'utf8')
     }
 
     // Note: Actual .eml file writing will be handled by SMTP package
@@ -98,9 +93,7 @@ export class FileStorage extends MemoryStorage {
       const entries = await readdir(this.mailDirectory, { withFileTypes: true })
       const removable = entries.filter(
         (entry) =>
-          entry.isDirectory() ||
-          entry.name.endsWith('.eml') ||
-          entry.name.endsWith('.meta.json')
+          entry.isDirectory() || entry.name.endsWith('.eml') || entry.name.endsWith('.meta.json')
       )
 
       // Bounded concurrency: a directory holding tens of thousands of emails
@@ -209,8 +202,7 @@ export class FileStorage extends MemoryStorage {
    */
   private assertSafeEmailId(id: string): void {
     const base = resolve(this.mailDirectory)
-    const contained = (target: string): boolean =>
-      target === base || target.startsWith(base + sep)
+    const contained = (target: string): boolean => target === base || target.startsWith(base + sep)
 
     if (!id || !contained(resolve(base, `${id}.eml`)) || !contained(resolve(base, id))) {
       throw new Error(`Unsafe email id: ${JSON.stringify(id)}`)

@@ -73,9 +73,7 @@ async function loadJsConfig(filePath: string): Promise<PartialMailDevConfig> {
 /**
  * Load configuration from a specific file
  */
-export async function loadConfigFile(
-  filePath: string
-): Promise<PartialMailDevConfig | null> {
+export async function loadConfigFile(filePath: string): Promise<PartialMailDevConfig | null> {
   if (!existsSync(filePath)) {
     return null
   }

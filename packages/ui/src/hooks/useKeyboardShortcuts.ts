@@ -37,11 +37,7 @@ export function useKeyboardShortcuts() {
 
       // Don't handle shortcuts when typing in an input or textarea
       const target = e.target as HTMLElement
-      if (
-        target.tagName === 'INPUT' ||
-        target.tagName === 'TEXTAREA' ||
-        target.isContentEditable
-      ) {
+      if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable) {
         // Exception: Escape should still work to blur the input
         if (e.key === 'Escape') {
           target.blur()
@@ -108,7 +104,8 @@ export function useKeyboardShortcuts() {
           if (selectedEmailId) {
             e.preventDefault()
             // Find next email to select before deleting (from visible list)
-            const nextIndex = currentIndex < visibleEmails.length - 1 ? currentIndex + 1 : currentIndex - 1
+            const nextIndex =
+              currentIndex < visibleEmails.length - 1 ? currentIndex + 1 : currentIndex - 1
             const nextEmail = visibleEmails[nextIndex]
 
             api.emails.delete(selectedEmailId).then(() => {

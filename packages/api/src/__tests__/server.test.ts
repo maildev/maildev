@@ -227,8 +227,10 @@ describe('APIServer', () => {
       const emit = vi.fn()
       // The socket only exists in SMTP mode; stand in a spy so the route's
       // `this.io?.emit` is observable. `close` lets server.stop() tear it down.
-      ;(server as unknown as { io?: { emit: typeof emit; close: (cb: () => void) => void } }).io =
-        { emit, close: (cb) => cb() }
+      ;(server as unknown as { io?: { emit: typeof emit; close: (cb: () => void) => void } }).io = {
+        emit,
+        close: (cb) => cb(),
+      }
 
       await server.server.inject({ method: 'GET', url: '/api/email/socket-read' })
       expect(emit).toHaveBeenCalledWith('readMail', { id: 'socket-read' })
@@ -266,8 +268,10 @@ describe('APIServer', () => {
       const emit = vi.fn()
       // The socket only exists in SMTP mode; stand in a spy so the route's
       // `this.io?.emit` is observable. `close` lets server.stop() tear it down.
-      ;(server as unknown as { io?: { emit: typeof emit; close: (cb: () => void) => void } }).io =
-        { emit, close: (cb) => cb() }
+      ;(server as unknown as { io?: { emit: typeof emit; close: (cb: () => void) => void } }).io = {
+        emit,
+        close: (cb) => cb(),
+      }
 
       await server.server.inject({ method: 'PATCH', url: '/api/email/read-all' })
       expect(emit).toHaveBeenCalledWith('readAllMail')
@@ -1059,7 +1063,10 @@ describe('APIServer', () => {
           to: [{ address: 'user@example.com' }],
           headers: {},
           attachments: [],
-          envelope: { from: { address: 'noreply@service.com' }, to: [{ address: 'user@example.com' }] },
+          envelope: {
+            from: { address: 'noreply@service.com' },
+            to: [{ address: 'user@example.com' }],
+          },
           calculatedBcc: [],
         },
         {
@@ -1075,7 +1082,10 @@ describe('APIServer', () => {
           to: [{ address: 'user@example.com' }],
           headers: {},
           attachments: [],
-          envelope: { from: { address: 'security@service.com' }, to: [{ address: 'user@example.com' }] },
+          envelope: {
+            from: { address: 'security@service.com' },
+            to: [{ address: 'user@example.com' }],
+          },
           calculatedBcc: [],
         },
       ]

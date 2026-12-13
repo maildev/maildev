@@ -115,8 +115,15 @@ function rawSmtp(port: number, body: string): Promise<string> {
         waiters.shift()!(reply)
       }
     }
-    const expectReply = () => new Promise<string>((res) => { waiters.push(res); pump() })
-    sock.on('data', (d) => { buf += d; pump() })
+    const expectReply = () =>
+      new Promise<string>((res) => {
+        waiters.push(res)
+        pump()
+      })
+    sock.on('data', (d) => {
+      buf += d
+      pump()
+    })
     sock.on('error', reject)
     ;(async () => {
       await expectReply() // greeting

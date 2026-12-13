@@ -16,3 +16,6 @@ app/components/
 # Other
 .turbo/
 .changeset/
+
+# Sample email bodies are test data, including deliberately unusual HTML.
+scripts/resources/

@@ -59,15 +59,15 @@ $ docker run -p 1080:1080 -p 1025:1025 maildev/maildev bin/maildev --base-pathna
 
 ```js
 // We add this setting to tell nodemailer the host isn't secure during dev
-process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
+process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0'
 
-const nodemailer = require("nodemailer");
+const nodemailer = require('nodemailer')
 
 const transporter = nodemailer.createTransport({
   // In Node, environment variables are available on process.env
   host: process.env.MAILDEV_PORT_25_TCP_ADDR, // ex. 172.17.0.10
   port: process.env.MAILDEV_PORT_25_TCP_PORT, // ex. 1025
-});
+})
 
 // Now when your send an email, it will show up in the MailDev interface
 transporter.sendMail(
@@ -77,7 +77,7 @@ transporter.sendMail(
   (err, info) => {
     /* ... */
   }
-);
+)
 ```
 
 The above example could apply for any app in any language using the available
@@ -96,22 +96,22 @@ To use MailDev with Docker Compose, add the following to your
 maildev:
   image: maildev/maildev
   ports:
-    - "1080:1080"
-    - "1025:1025"
+    - '1080:1080'
+    - '1025:1025'
 ```
 
 Here's an example using Nodemailer:
 
 ```js
 // We add this setting to tell nodemailer the host isn't secure during dev
-process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
+process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0'
 
-const nodemailer = require("nodemailer");
+const nodemailer = require('nodemailer')
 
 const transporter = nodemailer.createTransport({
-  host: "maildev",
+  host: 'maildev',
   port: 1025,
-});
+})
 
 // Now when your send an email, it will show up in the MailDev interface
 transporter.sendMail(
@@ -121,7 +121,7 @@ transporter.sendMail(
   (err, info) => {
     /* ... */
   }
-);
+)
 ```
 
 Note that the host name, `maildev`, is the name of the service in your

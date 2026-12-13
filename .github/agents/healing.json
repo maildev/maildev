@@ -1,0 +1,8 @@
+{
+  "enabled": true,
+  "mode": "apply",
+  "maxAttempts": 1,
+  "autoFix": true,
+  "model": "qwen3-coder-next",
+  "thinking": "off"
+}

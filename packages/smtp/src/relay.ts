@@ -10,13 +10,7 @@ import SMTPConnection from 'nodemailer/lib/smtp-connection/index.js'
 import wildstring from 'wildstring'
 import type { Readable } from 'node:stream'
 import type { Email, EnvelopeAddress as CoreEnvelopeAddress } from '@maildev/core'
-import type {
-  RelayConfig,
-  AutoRelayConfig,
-  RelayRule,
-  RelayResult,
-  Logger,
-} from './types.js'
+import type { RelayConfig, AutoRelayConfig, RelayRule, RelayResult, Logger } from './types.js'
 import { createLogger } from './logger.js'
 
 // Configure wildstring for case-insensitive matching
@@ -81,11 +75,7 @@ export class RelayClient {
    * @param isAutoRelay - Whether this is an auto-relay operation
    * @returns Relay result
    */
-  async relay(
-    email: Email,
-    emailStream: Readable,
-    isAutoRelay = false
-  ): Promise<RelayResult> {
+  async relay(email: Email, emailStream: Readable, isAutoRelay = false): Promise<RelayResult> {
     let recipients = this.getRecipients(email)
 
     // Override recipients for auto-relay with default address
@@ -193,11 +183,7 @@ export class RelayClient {
   /**
    * Send the email
    */
-  private async send(
-    from: string,
-    to: string[],
-    stream: Readable
-  ): Promise<void> {
+  private async send(from: string, to: string[], stream: Readable): Promise<void> {
     if (!this.client) {
       throw new Error('Cannot send: client not connected')
     }
@@ -292,9 +278,6 @@ export class RelayClient {
 /**
  * Create a RelayClient instance
  */
-export function createRelayClient(
-  config: RelayConfig,
-  logger?: Logger | false
-): RelayClient {
+export function createRelayClient(config: RelayConfig, logger?: Logger | false): RelayClient {
   return new RelayClient(config, logger)
 }

@@ -88,10 +88,7 @@ async function timed(operation: () => Promise<unknown>): Promise<number> {
  * O(n) → O(n²) regression can't produce a fast minimum, but a loaded runner
  * can no longer false-fail the check.
  */
-async function fastest(
-  operation: () => Promise<unknown>,
-  runs = 5
-): Promise<number> {
+async function fastest(operation: () => Promise<unknown>, runs = 5): Promise<number> {
   let best = Infinity
   for (let i = 0; i < runs; i++) {
     best = Math.min(best, await timed(operation))

@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { injectBaseTag } from './index'
 
-const HTML = '<!doctype html>\n<html>\n  <head>\n    <title>MailDev</title>\n  </head>\n  <body></body>\n</html>'
+const HTML =
+  '<!doctype html>\n<html>\n  <head>\n    <title>MailDev</title>\n  </head>\n  <body></body>\n</html>'
 
 describe('injectBaseTag', () => {
-  it("injects a root <base> when no base path is configured", () => {
+  it('injects a root <base> when no base path is configured', () => {
     expect(injectBaseTag(HTML, '')).toContain('<base href="/" />')
   })
 

@@ -1,0 +1,51 @@
+{
+  "providers": {
+    "saia": {
+      "baseUrl": "https://chat-ai.academiccloud.de/v1",
+      "api": "openai-completions",
+      "apiKey": "$LLM_API_KEY",
+      "compat": {
+        "supportsDeveloperRole": false,
+        "supportsStore": false,
+        "maxTokensField": "max_tokens"
+      },
+      "models": [
+        {
+          "id": "qwen3-coder-next",
+          "reasoning": false,
+          "contextWindow": 32768,
+          "maxTokens": 3000,
+          "samplingParams": { "temperature": 0.2 }
+        },
+        {
+          "id": "deepseek-v4-flash-0731",
+          "reasoning": true,
+          "contextWindow": 65536,
+          "maxTokens": 8192,
+          "compat": {
+            "thinkingFormat": "chat-template",
+            "chatTemplateKwargs": { "thinking": { "$var": "thinking.enabled" } }
+          }
+        },
+        {
+          "id": "glm-5.3-flash",
+          "reasoning": true,
+          "contextWindow": 65536,
+          "maxTokens": 8192,
+          "compat": { "supportsReasoningEffort": false }
+        },
+        {
+          "id": "qwen3.6-35b-a3b",
+          "reasoning": true,
+          "contextWindow": 65536,
+          "maxTokens": 8192,
+          "samplingParams": { "temperature": 0.6 },
+          "compat": {
+            "thinkingFormat": "chat-template",
+            "chatTemplateKwargs": { "enable_thinking": { "$var": "thinking.enabled" } }
+          }
+        }
+      ]
+    }
+  }
+}

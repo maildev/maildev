@@ -1,5 +1,4 @@
 import type { Address, Email } from '../types/index.js'
-import { matchesSearchTerm } from './filter.js'
 
 /**
  * One parsed term of a search. Every term carries the value its field compares
@@ -99,7 +98,11 @@ function addressIncludes(addresses: Address[] | undefined, needle: string): bool
 function matchesTerm(email: Email, term: SearchTerm): boolean {
   switch (term.field) {
     case 'any':
-      return matchesSearchTerm(email, term.text)
+      return (
+        includes(email.subject, term.text) ||
+        includes(email.text, term.text) ||
+        [email.from, email.to, email.cc].some((list) => addressIncludes(list, term.text))
+      )
     case 'from':
       return addressIncludes(email.from, term.text)
     case 'to':

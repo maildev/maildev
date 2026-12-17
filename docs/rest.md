@@ -220,8 +220,9 @@ interface accepts the same syntax.
 - Text matches are case-insensitive and match anywhere in the field. Operator
   names, `is:` and `has:` values and size units are case-insensitive too.
 - Double quotes keep whitespace together: `"password reset"` or
-  `subject:"password reset"`. A missing closing quote extends to the end of the
-  search. A term that starts with a quote is always plain text, so
+  `subject:"password reset"`. Spaces inside the quotes count, the quotes
+  themselves are not part of the text. A missing closing quote extends to the
+  end of the search. A term that starts with a quote is always plain text, so
   `"from:alice"` looks for that literal text.
 - A leading `-` negates any term: `-from:alice`, `-"password reset"`,
   `-is:read`. A `-` on its own is plain text.

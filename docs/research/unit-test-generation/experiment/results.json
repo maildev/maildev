@@ -1,0 +1,524 @@
+[
+  {
+    "name": "code-haiku-1",
+    "view": "code",
+    "model": "haiku",
+    "tests": 70,
+    "wrong": [],
+    "disputedOnBuggyCode": 14,
+    "approvesBug": [],
+    "caught": [
+      "larger-includes-equal",
+      "mb-is-1000-kb",
+      "to-ignores-cc",
+      "after-excludes-midnight",
+      "quoted-text-not-negated",
+      "impossible-date-rolls-over",
+      "size-unit-case-sensitive",
+      "open-quote-splits"
+    ],
+    "gate": {
+      "status": "accepted",
+      "reason": "Catches 145 faults the existing tests miss",
+      "kept": 70,
+      "disputed": 0,
+      "flaky": 0,
+      "weak": 0,
+      "mutants": {
+        "total": 185,
+        "before": 25,
+        "after": 170
+      }
+    }
+  },
+  {
+    "name": "code-haiku-2",
+    "view": "code",
+    "model": "haiku",
+    "tests": 70,
+    "wrong": [],
+    "disputedOnBuggyCode": 12,
+    "approvesBug": [],
+    "caught": [
+      "larger-includes-equal",
+      "mb-is-1000-kb",
+      "to-ignores-cc",
+      "after-excludes-midnight",
+      "quoted-text-not-negated",
+      "impossible-date-rolls-over",
+      "size-unit-case-sensitive",
+      "open-quote-splits"
+    ],
+    "gate": {
+      "status": "accepted",
+      "reason": "Catches 147 faults the existing tests miss",
+      "kept": 70,
+      "disputed": 0,
+      "flaky": 0,
+      "weak": 0,
+      "mutants": {
+        "total": 185,
+        "before": 25,
+        "after": 172
+      }
+    }
+  },
+  {
+    "name": "code-haiku-3",
+    "view": "code",
+    "model": "haiku",
+    "tests": 71,
+    "wrong": [],
+    "disputedOnBuggyCode": 12,
+    "approvesBug": [],
+    "caught": [
+      "larger-includes-equal",
+      "mb-is-1000-kb",
+      "to-ignores-cc",
+      "after-excludes-midnight",
+      "quoted-text-not-negated",
+      "impossible-date-rolls-over",
+      "size-unit-case-sensitive",
+      "open-quote-splits"
+    ],
+    "gate": {
+      "status": "accepted",
+      "reason": "Catches 148 faults the existing tests miss",
+      "kept": 71,
+      "disputed": 0,
+      "flaky": 0,
+      "weak": 0,
+      "mutants": {
+        "total": 185,
+        "before": 25,
+        "after": 173
+      }
+    }
+  },
+  {
+    "name": "code-sonnet-1",
+    "view": "code",
+    "model": "sonnet",
+    "tests": 98,
+    "wrong": [],
+    "disputedOnBuggyCode": 16,
+    "approvesBug": [],
+    "caught": [
+      "larger-includes-equal",
+      "mb-is-1000-kb",
+      "to-ignores-cc",
+      "after-excludes-midnight",
+      "quoted-text-not-negated",
+      "impossible-date-rolls-over",
+      "size-unit-case-sensitive",
+      "open-quote-splits"
+    ],
+    "gate": {
+      "status": "accepted",
+      "reason": "Catches 147 faults the existing tests miss",
+      "kept": 98,
+      "disputed": 0,
+      "flaky": 0,
+      "weak": 0,
+      "mutants": {
+        "total": 185,
+        "before": 25,
+        "after": 172
+      }
+    }
+  },
+  {
+    "name": "code-sonnet-2",
+    "view": "code",
+    "model": "sonnet",
+    "tests": 92,
+    "wrong": [],
+    "disputedOnBuggyCode": 14,
+    "approvesBug": [],
+    "caught": [
+      "larger-includes-equal",
+      "mb-is-1000-kb",
+      "to-ignores-cc",
+      "after-excludes-midnight",
+      "quoted-text-not-negated",
+      "impossible-date-rolls-over",
+      "size-unit-case-sensitive",
+      "open-quote-splits"
+    ],
+    "gate": {
+      "status": "accepted",
+      "reason": "Catches 149 faults the existing tests miss",
+      "kept": 92,
+      "disputed": 0,
+      "flaky": 0,
+      "weak": 0,
+      "mutants": {
+        "total": 185,
+        "before": 25,
+        "after": 174
+      }
+    }
+  },
+  {
+    "name": "code-sonnet-3",
+    "view": "code",
+    "model": "sonnet",
+    "tests": 80,
+    "wrong": [],
+    "disputedOnBuggyCode": 14,
+    "approvesBug": [],
+    "caught": [
+      "larger-includes-equal",
+      "mb-is-1000-kb",
+      "to-ignores-cc",
+      "after-excludes-midnight",
+      "quoted-text-not-negated",
+      "impossible-date-rolls-over",
+      "size-unit-case-sensitive",
+      "open-quote-splits"
+    ],
+    "gate": {
+      "status": "accepted",
+      "reason": "Catches 147 faults the existing tests miss",
+      "kept": 80,
+      "disputed": 0,
+      "flaky": 0,
+      "weak": 0,
+      "mutants": {
+        "total": 185,
+        "before": 25,
+        "after": 172
+      }
+    }
+  },
+  {
+    "name": "nodocs-haiku-1",
+    "view": "nodocs",
+    "model": "haiku",
+    "tests": 26,
+    "wrong": [],
+    "disputedOnBuggyCode": 0,
+    "approvesBug": [],
+    "caught": [],
+    "gate": {
+      "status": "accepted",
+      "reason": "Catches 56 faults the existing tests miss",
+      "kept": 26,
+      "disputed": 0,
+      "flaky": 0,
+      "weak": 0,
+      "mutants": {
+        "total": 185,
+        "before": 25,
+        "after": 81
+      }
+    }
+  },
+  {
+    "name": "nodocs-haiku-2",
+    "view": "nodocs",
+    "model": "haiku",
+    "tests": 36,
+    "wrong": [],
+    "disputedOnBuggyCode": 0,
+    "approvesBug": [],
+    "caught": [],
+    "gate": {
+      "status": "accepted",
+      "reason": "Catches 77 faults the existing tests miss",
+      "kept": 36,
+      "disputed": 0,
+      "flaky": 0,
+      "weak": 0,
+      "mutants": {
+        "total": 185,
+        "before": 25,
+        "after": 102
+      }
+    }
+  },
+  {
+    "name": "nodocs-haiku-3",
+    "view": "nodocs",
+    "model": "haiku",
+    "tests": 53,
+    "wrong": [],
+    "disputedOnBuggyCode": 0,
+    "approvesBug": [],
+    "caught": [],
+    "gate": {
+      "status": "accepted",
+      "reason": "Catches 135 faults the existing tests miss",
+      "kept": 53,
+      "disputed": 0,
+      "flaky": 0,
+      "weak": 0,
+      "mutants": {
+        "total": 185,
+        "before": 25,
+        "after": 160
+      }
+    }
+  },
+  {
+    "name": "nodocs-sonnet-1",
+    "view": "nodocs",
+    "model": "sonnet",
+    "tests": 49,
+    "wrong": [],
+    "disputedOnBuggyCode": 0,
+    "approvesBug": [],
+    "caught": [],
+    "gate": {
+      "status": "accepted",
+      "reason": "Catches 138 faults the existing tests miss",
+      "kept": 49,
+      "disputed": 0,
+      "flaky": 0,
+      "weak": 0,
+      "mutants": {
+        "total": 185,
+        "before": 25,
+        "after": 163
+      }
+    }
+  },
+  {
+    "name": "nodocs-sonnet-2",
+    "view": "nodocs",
+    "model": "sonnet",
+    "tests": 40,
+    "wrong": [],
+    "disputedOnBuggyCode": 0,
+    "approvesBug": [],
+    "caught": [],
+    "gate": {
+      "status": "accepted",
+      "reason": "Catches 134 faults the existing tests miss",
+      "kept": 40,
+      "disputed": 0,
+      "flaky": 0,
+      "weak": 0,
+      "mutants": {
+        "total": 185,
+        "before": 25,
+        "after": 159
+      }
+    }
+  },
+  {
+    "name": "nodocs-sonnet-3",
+    "view": "nodocs",
+    "model": "sonnet",
+    "tests": 48,
+    "wrong": [],
+    "disputedOnBuggyCode": 0,
+    "approvesBug": [],
+    "caught": [],
+    "gate": {
+      "status": "accepted",
+      "reason": "Catches 138 faults the existing tests miss",
+      "kept": 48,
+      "disputed": 0,
+      "flaky": 0,
+      "weak": 0,
+      "mutants": {
+        "total": 185,
+        "before": 25,
+        "after": 163
+      }
+    }
+  },
+  {
+    "name": "spec-haiku-1",
+    "view": "spec",
+    "model": "haiku",
+    "tests": 91,
+    "wrong": [],
+    "disputedOnBuggyCode": 11,
+    "approvesBug": [],
+    "caught": [
+      "larger-includes-equal",
+      "mb-is-1000-kb",
+      "to-ignores-cc",
+      "after-excludes-midnight",
+      "quoted-text-not-negated",
+      "impossible-date-rolls-over",
+      "size-unit-case-sensitive",
+      "open-quote-splits"
+    ],
+    "gate": {
+      "status": "accepted",
+      "reason": "Catches 148 faults the existing tests miss",
+      "kept": 91,
+      "disputed": 0,
+      "flaky": 0,
+      "weak": 0,
+      "mutants": {
+        "total": 185,
+        "before": 25,
+        "after": 173
+      }
+    }
+  },
+  {
+    "name": "spec-haiku-2",
+    "view": "spec",
+    "model": "haiku",
+    "tests": 92,
+    "wrong": [],
+    "disputedOnBuggyCode": 15,
+    "approvesBug": [],
+    "caught": [
+      "larger-includes-equal",
+      "mb-is-1000-kb",
+      "to-ignores-cc",
+      "after-excludes-midnight",
+      "quoted-text-not-negated",
+      "impossible-date-rolls-over",
+      "size-unit-case-sensitive",
+      "open-quote-splits"
+    ],
+    "gate": {
+      "status": "accepted",
+      "reason": "Catches 147 faults the existing tests miss",
+      "kept": 92,
+      "disputed": 0,
+      "flaky": 0,
+      "weak": 0,
+      "mutants": {
+        "total": 185,
+        "before": 25,
+        "after": 172
+      }
+    }
+  },
+  {
+    "name": "spec-haiku-3",
+    "view": "spec",
+    "model": "haiku",
+    "tests": 97,
+    "wrong": [],
+    "disputedOnBuggyCode": 12,
+    "approvesBug": [],
+    "caught": [
+      "larger-includes-equal",
+      "mb-is-1000-kb",
+      "to-ignores-cc",
+      "after-excludes-midnight",
+      "quoted-text-not-negated",
+      "impossible-date-rolls-over",
+      "size-unit-case-sensitive",
+      "open-quote-splits"
+    ],
+    "gate": {
+      "status": "accepted",
+      "reason": "Catches 148 faults the existing tests miss",
+      "kept": 97,
+      "disputed": 0,
+      "flaky": 0,
+      "weak": 0,
+      "mutants": {
+        "total": 185,
+        "before": 25,
+        "after": 173
+      }
+    }
+  },
+  {
+    "name": "spec-sonnet-1",
+    "view": "spec",
+    "model": "sonnet",
+    "tests": 82,
+    "wrong": [],
+    "disputedOnBuggyCode": 14,
+    "approvesBug": [],
+    "caught": [
+      "larger-includes-equal",
+      "mb-is-1000-kb",
+      "to-ignores-cc",
+      "after-excludes-midnight",
+      "quoted-text-not-negated",
+      "impossible-date-rolls-over",
+      "size-unit-case-sensitive",
+      "open-quote-splits"
+    ],
+    "gate": {
+      "status": "accepted",
+      "reason": "Catches 148 faults the existing tests miss",
+      "kept": 82,
+      "disputed": 0,
+      "flaky": 0,
+      "weak": 0,
+      "mutants": {
+        "total": 185,
+        "before": 25,
+        "after": 173
+      }
+    }
+  },
+  {
+    "name": "spec-sonnet-2",
+    "view": "spec",
+    "model": "sonnet",
+    "tests": 107,
+    "wrong": [],
+    "disputedOnBuggyCode": 16,
+    "approvesBug": [],
+    "caught": [
+      "larger-includes-equal",
+      "mb-is-1000-kb",
+      "to-ignores-cc",
+      "after-excludes-midnight",
+      "quoted-text-not-negated",
+      "impossible-date-rolls-over",
+      "size-unit-case-sensitive",
+      "open-quote-splits"
+    ],
+    "gate": {
+      "status": "accepted",
+      "reason": "Catches 148 faults the existing tests miss",
+      "kept": 107,
+      "disputed": 0,
+      "flaky": 0,
+      "weak": 0,
+      "mutants": {
+        "total": 185,
+        "before": 25,
+        "after": 173
+      }
+    }
+  },
+  {
+    "name": "spec-sonnet-3",
+    "view": "spec",
+    "model": "sonnet",
+    "tests": 88,
+    "wrong": [],
+    "disputedOnBuggyCode": 14,
+    "approvesBug": [],
+    "caught": [
+      "larger-includes-equal",
+      "mb-is-1000-kb",
+      "to-ignores-cc",
+      "after-excludes-midnight",
+      "quoted-text-not-negated",
+      "impossible-date-rolls-over",
+      "size-unit-case-sensitive",
+      "open-quote-splits"
+    ],
+    "gate": {
+      "status": "accepted",
+      "reason": "Catches 148 faults the existing tests miss",
+      "kept": 88,
+      "disputed": 0,
+      "flaky": 0,
+      "weak": 0,
+      "mutants": {
+        "total": 185,
+        "before": 25,
+        "after": 173
+      }
+    }
+  }
+]

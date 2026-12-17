@@ -88,3 +88,11 @@ provider failures to `API_ERROR`. HTTP codes are recorded only when Pi exposes t
 
 `PATCH_VALIDATED` means the patch passed policy checks. A failed follow-up
 CI run with no eligible retries left results in `needs-human`.
+
+## Unit test generation
+
+Scripts find code without tests, a model writes tests for it, and a check keeps
+only tests that catch new faults. Add the label `generate-tests` to a pull
+request, or run `/generate-unit-tests` in Claude Code. The
+[findings](docs/research/unit-test-generation/README.md) explain how it works,
+what we measured and what is still open.

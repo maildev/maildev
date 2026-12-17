@@ -2,11 +2,11 @@
 //
 //   node --test .github/scripts/test-gen/verify.test.mjs
 import assert from 'node:assert/strict'
-import { existsSync, rmSync } from 'node:fs'
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { after, test } from 'node:test'
-import { verify } from './verify.mjs'
+import { afterEach, test } from 'node:test'
+import { summarize, verify } from './verify.mjs'
 
 // toSummary has tests, but none with a Cc address. That gap is what a good test fills.
 const target = {
@@ -15,7 +15,7 @@ const target = {
   testFile: 'packages/core/src/__tests__/gate-check.generated.test.ts',
   mutate: ['src/utils/summary.ts:15-34'],
 }
-after(() => rmSync(target.testFile, { force: true }))
+afterEach(() => rmSync(target.testFile, { force: true }))
 
 const file = (body) => `import { describe, it, expect } from 'vitest'
 import { toSummary } from '../utils/summary.js'
@@ -84,6 +84,7 @@ it('runs first', async () => {
   expect(ran).toBe(false)
 })`)
   rmSync(marker, { force: true })
+  assert.equal(verdict.status, 'accepted', verdict.reason)
   assert.deepEqual(
     verdict.flaky.map((t) => t.name),
     ['toSummary runs first']
@@ -93,10 +94,59 @@ it('runs first', async () => {
 test('removes a test that depends on the time zone', () => {
   const verdict = judge(`${good}
 it('formats midnight', () => { expect(new Date(0).getHours()).toBe(0) })`)
+  assert.equal(verdict.status, 'accepted', verdict.reason)
   assert.deepEqual(
     verdict.flaky.map((t) => t.name),
     ['toSummary formats midnight']
   )
+})
+
+test('keeps the good tests when a disputed test was the only user of a helper', () => {
+  const content = file(`const read = (cc: Address[]) => toSummary({ ...email, cc }).cc
+${good}
+it('drops an empty Cc list as null', () => { expect(read([])).toBeNull() })`).replace(
+    'import type { Email }',
+    'import type { Address, Email }'
+  )
+  const verdict = verify(target, { testFile: target.testFile, content }, { runs: 4 })
+  assert.equal(verdict.status, 'accepted', verdict.reason)
+  assert.equal(verdict.disputed.length, 1)
+  assert.doesNotMatch(readFileSync(target.testFile, 'utf8'), /Address|read =/)
+})
+
+test('does not let a passing test hide a failing one with the same name', () => {
+  const verdict = judge(`${good}
+it('keeps Cc addresses', () => { expect(toSummary(email).subject).toBe('other') })`)
+  assert.equal(verdict.status, 'accepted', verdict.reason)
+  assert.equal(verdict.disputed.length, 1)
+  assert.match(verdict.disputed[0].code, /other/)
+})
+
+test('keeps a test that checks the type of an error', () => {
+  const verdict = judge(`${good}
+it('rejects a missing email', () => {
+  let error: unknown
+  try { toSummary(undefined as unknown as Email) } catch (e) { error = e }
+  expect(error).toBeInstanceOf(TypeError)
+})`)
+  assert.equal(verdict.status, 'accepted', verdict.reason)
+  assert.equal(verdict.tests, 2)
+  assert.deepEqual(verdict.weak, [])
+})
+
+test('restores an existing file when the new one is rejected', () => {
+  writeFileSync(target.testFile, 'previous')
+  judge(`it('works', () => { expect(toSummary(email)).toBeDefined() })`)
+  assert.equal(readFileSync(target.testFile, 'utf8'), 'previous')
+})
+
+test('rejects a file that is not in the plan', () =>
+  assert.equal(verify(undefined, { testFile: 'x', content: '' }).status, 'rejected'))
+
+test('reports a weak test without printing undefined', () => {
+  const verdict = judge(`${good}\nit('works', () => { expect(toSummary(email)).toBeDefined() })`)
+  assert.equal(verdict.weak.length, 1)
+  assert.doesNotMatch(summarize([verdict]), /undefined/)
 })
 
 for (const [name, body] of [

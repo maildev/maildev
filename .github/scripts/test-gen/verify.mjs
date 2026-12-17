@@ -6,7 +6,7 @@
 // never repaired: they are removed from the file and reported, because either
 // the test misreads the intent or the code has a bug. Runs generated code, so it
 // must not run in a job that holds secrets.
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, join, relative } from 'node:path'
 import { parseArgs, stripVTControlCharacters } from 'node:util'
@@ -44,10 +44,15 @@ function repeatTests(directory, file, runs, scratch) {
     if (!report?.assertionResults.length)
       throw Error('No tests ran: ' + (report?.message ?? '').slice(0, 1500))
     for (const { fullName, status, location, failureMessages } of report.assertionResults) {
-      const test = tests.get(fullName) ?? { name: fullName, line: location?.line, passes: 0 }
+      // Two tests can share a name, so the line is part of the key.
+      const key = `${location?.line} ${fullName}`
+      const test = tests.get(key) ?? { name: fullName, line: location?.line, passes: 0, fails: 0 }
       if (status === 'passed') test.passes++
-      else test.message = failureMessages?.[0]?.split('\n')[0].slice(0, 400)
-      tests.set(fullName, test)
+      else {
+        test.fails++
+        test.message = failureMessages?.[0]?.split('\n')[0].slice(0, 400)
+      }
+      tests.set(key, test)
     }
   }
   return [...tests.values()]
@@ -55,7 +60,7 @@ function repeatTests(directory, file, runs, scratch) {
 
 // A mutant that crashes fails every test that reaches it, even one that checks
 // nothing. Tests with only these matchers would pass the mutation check that way.
-const weakMatchers = /^(?:toBeDefined|toBeInstanceOf|not\.(?:toBeUndefined|toBeNull))$/
+const weakMatchers = /^(?:toBeDefined|not\.(?:toBeUndefined|toBeNull))$/
 
 function findTests(content) {
   const file = ts.createSourceFile('generated.tsx', content, ts.ScriptTarget.Latest, true)
@@ -83,6 +88,41 @@ const removeTests = (content, tests) =>
     (text, { span: [start, end] }) => text.slice(0, start) + text.slice(end),
     content
   )
+
+// Removing a test can leave a helper or import that nothing uses, which fails typecheck.
+function removeUnused(path, directory) {
+  const { config } = ts.readConfigFile(join(directory, 'tsconfig.json'), ts.sys.readFile)
+  const { options } = ts.parseJsonConfigFileContent(config, ts.sys, directory)
+  let version = 0
+  const service = ts.createLanguageService({
+    fileExists: ts.sys.fileExists,
+    readFile: ts.sys.readFile,
+    readDirectory: ts.sys.readDirectory,
+    directoryExists: ts.sys.directoryExists,
+    getDirectories: ts.sys.getDirectories,
+    getCompilationSettings: () => options,
+    getCurrentDirectory: () => directory,
+    getDefaultLibFileName: ts.getDefaultLibFilePath,
+    getScriptFileNames: () => [path],
+    getScriptVersion: (name) => (name === path ? String(version) : '0'),
+    getScriptSnapshot: (name) =>
+      existsSync(name) ? ts.ScriptSnapshot.fromString(readFileSync(name, 'utf8')) : undefined,
+  })
+  const scope = { type: 'file', fileName: path }
+  const findUnused = () =>
+    ['unusedIdentifier_delete', 'unusedIdentifier_deleteImports']
+      .map((fix) => service.getCombinedCodeFix(scope, fix, {}, {}).changes[0])
+      .find(Boolean)
+  // A helper can be the only user of another one, so repeat until nothing is left.
+  for (let change; version < 20 && (change = findUnused()); version++) {
+    const content = change.textChanges.reduceRight(
+      (text, { span, newText }) =>
+        text.slice(0, span.start) + newText + text.slice(span.start + span.length),
+      readFileSync(path, 'utf8')
+    )
+    writeFileSync(path, content)
+  }
+}
 
 // Instrumented code is slower, so tests that assert on elapsed time would fail.
 const listTests = (directory) =>
@@ -135,8 +175,21 @@ function mutate(directory, target, scratch) {
 }
 
 export function verify(target, candidate, { runs = config.runs } = {}) {
+  if (
+    candidate.testFile !== target?.testFile ||
+    !/\.generated\.test\.tsx?$/.test(candidate.testFile)
+  )
+    return {
+      status: 'rejected',
+      reason: 'Unexpected test file path',
+      testFile: candidate.testFile,
+      disputed: [],
+      flaky: [],
+      weak: [],
+    }
   const directory = join(root, target.directory)
   const path = join(root, target.testFile)
+  const previous = existsSync(path) ? readFileSync(path) : undefined
   const scratch = mkdtempSync(join(tmpdir(), 'test-gen-'))
   const verdict = {
     testFile: target.testFile,
@@ -146,7 +199,10 @@ export function verify(target, candidate, { runs = config.runs } = {}) {
     weak: [],
   }
   const finish = (status, reason) => {
-    if (status === 'rejected') rmSync(path, { force: true })
+    if (status === 'rejected') {
+      if (previous) writeFileSync(path, previous)
+      else rmSync(path, { force: true })
+    }
     rmSync(scratch, { recursive: true, force: true })
     return { status, reason, ...verdict }
   }
@@ -156,8 +212,6 @@ export function verify(target, candidate, { runs = config.runs } = {}) {
   }
 
   if (candidate.error) return finish('rejected', candidate.error)
-  if (candidate.testFile !== target.testFile || !/\.generated\.test\.tsx?$/.test(target.testFile))
-    return finish('rejected', 'Unexpected test file path')
   const forbidden = hidesFailures.exec(candidate.content)?.[0]
   if (forbidden) return finish('rejected', `Forbidden in generated tests: ${forbidden}`)
 
@@ -168,7 +222,7 @@ export function verify(target, candidate, { runs = config.runs } = {}) {
     check('eslint', bin('eslint'), [path])
 
     const tests = repeatTests(directory, relative(directory, path), runs, scratch)
-    const unstable = tests.filter((t) => t.passes < runs)
+    const unstable = tests.filter((t) => t.fails)
     const written = findTests(readFileSync(path, 'utf8'))
     const at = (line) => written.find(({ lines: [from, to] }) => from <= line && line <= to)
     for (const { name, line, message, passes } of unstable)
@@ -186,8 +240,10 @@ export function verify(target, candidate, { runs = config.runs } = {}) {
     if (unwanted.size) {
       const removed = written.filter((found) => unwanted.has(found))
       writeFileSync(path, removeTests(readFileSync(path, 'utf8'), removed))
+      removeUnused(path, directory)
       check('prettier', bin('prettier'), ['--write', path])
       check('typecheck after removing tests', bin('tsc'), ['--noEmit', '-p', directory])
+      check('eslint after removing tests', bin('eslint'), [path])
     }
 
     verdict.mutation = mutate(directory, target, scratch)
@@ -242,12 +298,11 @@ export function summarize(verdicts, { hasIntent = true } = {}) {
           ...tests.flatMap((t) => [
             `- ${t.name}`,
             '',
-            '```typescript',
+            '````typescript',
             t.code ?? '',
-            '```',
+            '````',
             '',
-            `  \`${t.message}\``,
-            '',
+            ...(t.message ? [`  \`${t.message}\``, ''] : []),
           ])
         )
   }
@@ -265,7 +320,10 @@ if (import.meta.filename === process.argv[1]) {
   })
   const plan = readJSON(options.plan)
   const verdicts = readJSON(options.candidates).map((candidate) =>
-    verify(plan.targets.find((t) => t.testFile === candidate.testFile) ?? {}, candidate)
+    verify(
+      plan.targets.find((t) => t.testFile === candidate.testFile),
+      candidate
+    )
   )
   writeFileSync(options.out, JSON.stringify(verdicts, null, 2))
   writeFileSync(options.summary, summarize(verdicts, plan))

@@ -132,10 +132,11 @@ function declareImports(path, seen = new Set([path])) {
 }
 
 function testLocation(directory, path) {
-  const name = basename(path).replace(
-    /\.tsx?$/,
-    '.generated.test' + (path.endsWith('x') ? '.tsx' : '.ts')
-  )
+  // Several index.ts in one package would share a test file.
+  const source = basename(path).startsWith('index.')
+    ? basename(dirname(path)) + '-' + basename(path)
+    : basename(path)
+  const name = source.replace(/\.tsx?$/, '.generated.test' + (path.endsWith('x') ? '.tsx' : '.ts'))
   const shared = join(directory, 'src/__tests__')
   return join(existsSync(shared) ? shared : dirname(path), name)
 }
@@ -148,9 +149,11 @@ function styleExample(directory) {
   return tests[0]?.split('\n').slice(0, 60).join('\n')
 }
 
-// What the change is supposed to do: the PR text and the docs it touches.
+// What the change is supposed to do: the PR description and the docs it touches.
+// A title alone does not count, it says too little to test against.
 function readIntent() {
-  const parts = process.env.PR_TEXT ? [process.env.PR_TEXT] : []
+  const { PR_TITLE: title = '', PR_BODY: body = '' } = process.env
+  const parts = body.trim() ? [`${title}\n\n${body}`.trim()] : []
   if (options.all) return parts
   const docs = git(
     'diff',
@@ -243,5 +246,5 @@ for (const { source, uncovered, units } of targets)
   )
 if (selected.length && !intent.length)
   console.log(
-    'WARNING: no PR text and no changed docs. Tests can only describe what the code does now.'
+    'WARNING: no PR description and no changed docs. Tests can only describe what the code does now.'
   )

@@ -6,7 +6,8 @@ on:
     types: [labeled]
 
 concurrency:
-  group: test-gen-pr-${{ github.event.pull_request.number }}
+  # Other labels get their own group, so that adding one does not cancel a run.
+  group: test-gen-pr-${{ github.event.pull_request.number }}-${{ github.event.label.name }}
   cancel-in-progress: true
 
 permissions:
@@ -38,10 +39,8 @@ jobs:
       - id: plan
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          PR_TEXT: |
-            ${{ github.event.pull_request.title }}
-
-            ${{ github.event.pull_request.body }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
         run: |
           node .github/scripts/test-gen/plan.mjs --base "$BASE_SHA"
           echo "targets=$(jq '.targets | length' plan.json)" >> "$GITHUB_OUTPUT"

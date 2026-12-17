@@ -14,9 +14,10 @@ replace a script's verdict with your own.
    `node .github/scripts/test-gen/plan.mjs --base origin/main --out <tmp>/plan.json`.
    Use `--all` to list the least covered units in the repo instead. Code must be
    committed to be found. Stop if nothing is planned.
-2. **Check the intent.** Read `# Intended behavior` in each prompt. If the docs
+2. **Check the intent.** `plan.mjs` warns when it finds neither a description nor
+   docs. Also read `# Intended behavior` in each prompt. If the docs
    and comments do not say what the code should do, ask the user for one or two
-   sentences and pass them as `PR_TEXT`. In an unattended run, skip that file and
+   sentences and pass them as `PR_BODY`. In an unattended run, skip that file and
    report it.
 3. **Generate.** Start one fresh subagent per target. Give it
    `.github/agents/test-writer.md`, the target's `prompt` and an empty directory

@@ -47,6 +47,8 @@
     "@changesets/changelog-github": "^1.0.0",
     "@changesets/cli": "^2.27.11",
     "@eslint/js": "^9.18.0",
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/vitest-runner": "^10.1.1",
     "@typescript-eslint/eslint-plugin": "^8.21.0",
     "@typescript-eslint/parser": "^8.21.0",
     "async": "^3.2.6",

@@ -1,0 +1,8 @@
+{
+  "provider": "saia",
+  "model": "qwen3-coder-next",
+  "view": "spec",
+  "maxTargets": 3,
+  "runs": 5,
+  "timingTests": ["storage-scale.test.ts"]
+}

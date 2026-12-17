@@ -1,0 +1,110 @@
+name: Generate unit tests
+
+# Add the label "generate-tests" to a pull request to start a run.
+on:
+  pull_request:
+    types: [labeled]
+
+concurrency:
+  group: test-gen-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Runs code from the PR. Holds no secrets.
+  plan:
+    if: >-
+      ${{ github.event.label.name == 'generate-tests' &&
+          github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      targets: ${{ steps.plan.outputs.targets }}
+    steps:
+      - uses: actions/checkout@v4
+        with: &source
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: &node
+          node-version: 22.x
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - id: plan
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_TEXT: |
+            ${{ github.event.pull_request.title }}
+
+            ${{ github.event.pull_request.body }}
+        run: |
+          node .github/scripts/test-gen/plan.mjs --base "$BASE_SHA"
+          echo "targets=$(jq '.targets | length' plan.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test-gen-plan-${{ github.run_attempt }}
+          path: plan.json
+          retention-days: 7
+
+  # Holds the model key. Uses the scripts from the base branch and runs nothing
+  # from the PR.
+  generate:
+    needs: plan
+    if: ${{ needs.plan.outputs.targets != '0' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: ci-healer
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+          sparse-checkout: .github
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+      - uses: actions/download-artifact@v4
+        with:
+          name: test-gen-plan-${{ github.run_attempt }}
+      - env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+        run: node .github/scripts/test-gen/generate.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test-gen-candidates-${{ github.run_attempt }}
+          path: candidates.json
+          retention-days: 7
+
+  # Runs the generated code. Holds no secrets.
+  verify:
+    needs: generate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: *source
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: *node
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: test-gen-*-${{ github.run_attempt }}
+          merge-multiple: true
+      - run: |
+          node .github/scripts/test-gen/verify.mjs
+          cat verdict.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: generated-tests-${{ github.run_attempt }}
+          path: |
+            verdict.json
+            packages/*/src/**/*.generated.test.ts
+            packages/*/src/**/*.generated.test.tsx
+          retention-days: 7

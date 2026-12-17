@@ -162,13 +162,13 @@ what the web interface uses.
 GET /api/email/summary?skip=0&limit=50&search=welcome&sort=desc&unread=true
 ```
 
-| Parameter | Default | Description                                           |
-| --------- | ------- | ----------------------------------------------------- |
-| `skip`    | `0`     | Matching emails to skip                               |
-| `limit`   | `50`    | Page size, clamped to 200                             |
-| `search`  | —       | Case-insensitive match on subject, participants, body |
-| `sort`    | `desc`  | `desc` for newest first, `asc` for oldest first       |
-| `unread`  | —       | `true` to return only unread emails                   |
+| Parameter | Default | Description                                     |
+| --------- | ------- | ----------------------------------------------- |
+| `skip`    | `0`     | Matching emails to skip                         |
+| `limit`   | `50`    | Page size, clamped to 200                       |
+| `search`  | —       | Text and [search operators](#search-operators)  |
+| `sort`    | `desc`  | `desc` for newest first, `asc` for oldest first |
+| `unread`  | —       | `true` to return only unread emails             |
 
 ```json
 {
@@ -196,6 +196,41 @@ GET /api/email/summary?skip=0&limit=50&search=welcome&sort=desc&unread=true
 
 `total` counts the emails matching `search`; `storeTotal` and `unread` describe
 the whole store and ignore the search.
+
+### Search operators
+
+`search` is a list of terms separated by whitespace. An email matches when every
+term matches. An empty search matches every email. The search box in the web
+interface accepts the same syntax.
+
+| Term                | Matches emails                                                   |
+| ------------------- | ---------------------------------------------------------------- |
+| `welcome`           | with the text in the subject, From, To, Cc or plain text body    |
+| `from:alice`        | with the text in the address or display name of a From address   |
+| `to:bob`            | with the text in the address or display name of a To or Cc entry |
+| `subject:invoice`   | with the text in the subject                                     |
+| `body:unsubscribe`  | with the text in the plain text body                             |
+| `is:read`           | that have been read. `is:unread` is the opposite                 |
+| `has:attachment`    | with at least one attachment                                     |
+| `larger:100kb`      | strictly larger than the size                                    |
+| `smaller:1mb`       | strictly smaller than the size                                   |
+| `before:2026-01-31` | received before the start of that day                            |
+| `after:2026-01-31`  | received at or after the start of that day                       |
+
+- Text matches are case-insensitive and match anywhere in the field. Operator
+  names, `is:` and `has:` values and size units are case-insensitive too.
+- Double quotes keep whitespace together: `"password reset"` or
+  `subject:"password reset"`. A missing closing quote extends to the end of the
+  search. A term that starts with a quote is always plain text, so
+  `"from:alice"` looks for that literal text.
+- A leading `-` negates any term: `-from:alice`, `-"password reset"`,
+  `-is:read`. A `-` on its own is plain text.
+- Sizes are whole numbers with an optional unit: `b`, `kb` or `mb`. Without a
+  unit the size is in bytes. 1 kb is 1024 bytes and 1 mb is 1024 kb.
+- Dates are calendar days in UTC, written as `YYYY-MM-DD`.
+- A term with an unknown operator, an empty value or a value that is not valid
+  for its operator is plain text. `https://example.com`, `larger:huge` and
+  `before:2026-02-30` look for exactly what was typed.
 
 ## Pagination
 

@@ -9,7 +9,8 @@ import type {
   StorageQuery,
   StorageStats,
 } from '../types/index.js'
-import { filterEmails, matchesSearchTerm } from '../utils/filter.js'
+import { filterEmails } from '../utils/filter.js'
+import { matchesSearch, parseSearch } from '../utils/search.js'
 
 /**
  * In-memory storage implementation
@@ -254,14 +255,14 @@ export class MemoryStorage extends EventEmitter implements Storage {
    * Apply the search/unread filters and sort by received time
    */
   private match(options: ListOptions): Email[] {
-    const search = options.search?.trim() ?? ''
+    const search = parseSearch(options.search ?? '')
     const matched: Email[] = []
 
     for (const email of this.emails.values()) {
       if (options.unreadOnly && email.read) {
         continue
       }
-      if (search && !matchesSearchTerm(email, search)) {
+      if (!matchesSearch(email, search)) {
         continue
       }
       matched.push(email)

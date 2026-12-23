@@ -91,4 +91,12 @@
     <lastmod>2026-08-25</lastmod>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://maildev.github.io/maildev/blog/</loc>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://maildev.github.io/maildev/blog/maildev-3-0/</loc>
+    <priority>0.6</priority>
+  </url>
 </urlset>

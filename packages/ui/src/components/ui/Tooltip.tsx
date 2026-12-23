@@ -4,7 +4,7 @@ import { cn } from '../../lib/utils'
 interface TooltipProps {
   children: ReactNode
   content: string
-  position?: 'top' | 'bottom' | 'left' | 'right'
+  position?: 'top' | 'bottom' | 'bottom-start' | 'left' | 'right'
   className?: string
 }
 
@@ -12,6 +12,7 @@ export function Tooltip({ children, content, position = 'bottom', className }: T
   const positionClasses = {
     top: 'bottom-full left-1/2 -translate-x-1/2 mb-2',
     bottom: 'top-full left-1/2 -translate-x-1/2 mt-2',
+    'bottom-start': 'top-full left-0 mt-2',
     left: 'right-full top-1/2 -translate-y-1/2 mr-2',
     right: 'left-full top-1/2 -translate-y-1/2 ml-2',
   }
@@ -31,8 +32,13 @@ export function Tooltip({ children, content, position = 'bottom', className }: T
       >
         {content}
         {/* Arrow */}
-        {position === 'bottom' && (
-          <div className="absolute bottom-full left-1/2 -translate-x-1/2 border-4 border-transparent border-b-gray-900 dark:border-b-gray-100" />
+        {(position === 'bottom' || position === 'bottom-start') && (
+          <div
+            className={cn(
+              'absolute bottom-full -translate-x-1/2 border-4 border-transparent border-b-gray-900 dark:border-b-gray-100',
+              position === 'bottom-start' ? 'left-4.5' : 'left-1/2'
+            )}
+          />
         )}
         {position === 'top' && (
           <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-gray-900 dark:border-t-gray-100" />

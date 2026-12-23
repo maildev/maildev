@@ -102,7 +102,7 @@ export function Header() {
       className="flex h-14 items-center justify-between border-b border-[hsl(var(--border))] bg-[hsl(var(--background))] px-4"
     >
       <div className="flex items-center gap-3">
-        <Tooltip content="Toggle sidebar (s)">
+        <Tooltip content="Toggle sidebar (s)" position="bottom-start">
           <button
             onClick={toggleSidebar}
             className="rounded-md p-2 hover:bg-[hsl(var(--muted))]"

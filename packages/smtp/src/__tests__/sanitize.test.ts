@@ -100,6 +100,16 @@ describe('replaceCidReferences', () => {
     expect(result).not.toContain('cid:')
   })
 
+  it('rewrites only standalone src and href attributes for the same CID', () => {
+    const html = '<a data-href="cid:part" href="cid:part"><img data-src="cid:part" src="cid:part"></a>'
+    const attachments = [{ contentId: 'part', generatedFileName: 'logo.png' }]
+    const url = '/api/email/email1/attachment/logo.png'
+
+    expect(replaceCidReferences(html, 'email1', attachments)).toBe(
+      `<a data-href="cid:part" href="${url}"><img data-src="cid:part" src="${url}"></a>`
+    )
+  })
+
   it('should leave unmatched cid href references untouched', () => {
     const html = '<a href="cid:missing-document">Missing document</a>'
     const attachments = [

@@ -72,9 +72,9 @@ export function replaceCidReferences(
     const cid = normalizeContentId(attachment.contentId)
     if (!cid) continue
 
-    // Match src/href="cid:xxx" or src/href='cid:xxx'
+    // Require an attribute boundary so data-src and data-href stay intact.
     const regex = new RegExp(
-      `(src|href)=("|')cid:${escapeRegExp(cid)}\\2`,
+      `(?<=\\s)(src|href)=("|')cid:${escapeRegExp(cid)}\\2`,
       'g'
     )
 

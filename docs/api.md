@@ -64,10 +64,11 @@ const maildev = new MailDev({
 
   // Relay (outgoing mail)
   outgoingHost: 'smtp.example.com',
-  outgoingPort: 587,
+  outgoingPort: 465,
   outgoingUser: 'user',
   outgoingPass: 'pass',
-  outgoingSecure: true,
+  outgoingSecure: true,     // Use TLS from the start
+  outgoingIgnoreTls: false, // Skip STARTTLS only when true and outgoingSecure is false
   autoRelay: true,         // Auto-forward emails
 
   // Logging
@@ -79,6 +80,10 @@ const maildev = new MailDev({
   mcp: true,               // Enable MCP server at /mcp endpoint
 })
 ```
+
+With `outgoingSecure: false`, MailDev uses STARTTLS when the relay offers it.
+Setting `outgoingIgnoreTls: true` skips that upgrade and can expose messages and
+credentials over an unencrypted connection. It has no effect when `outgoingSecure: true`.
 
 ### Methods
 

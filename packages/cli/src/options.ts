@@ -114,6 +114,10 @@ export function configureOptions(program: Command): void {
       'Use TLS/SSL for outgoing relay'
     )
     .option(
+      '--outgoing-ignore-tls',
+      'Skip STARTTLS on plaintext relays (can expose credentials). Has no effect with --outgoing-secure'
+    )
+    .option(
       '--auto-relay [email]',
       'Enable auto-relay mode (optionally specify recipient email)'
     )

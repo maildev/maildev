@@ -58,7 +58,8 @@ Usage: maildev [options]
 | `--outgoing-port <port>`         | `MAILDEV_OUTGOING_PORT`    | SMTP port for outgoing mail                                                               |
 | `--outgoing-user <user>`         | `MAILDEV_OUTGOING_USER`    | SMTP user for outgoing mail                                                               |
 | `--outgoing-pass <password>`     | `MAILDEV_OUTGOING_PASS`    | SMTP password for outgoing mail                                                           |
-| `--outgoing-secure`              | `MAILDEV_OUTGOING_SECURE`  | Use SMTP SSL for outgoing mail                                                            |
+| `--outgoing-secure`              | `MAILDEV_OUTGOING_SECURE`  | Use TLS from the start of the relay connection                                            |
+| `--outgoing-ignore-tls`          | `MAILDEV_OUTGOING_IGNORE_TLS` | Skip STARTTLS on plaintext relay connections                                           |
 | `--auto-relay [email]`           | `MAILDEV_AUTO_RELAY`       | Use auto-relay mode. Optional relay email address                                         |
 | `--auto-relay-rules <file>`      | `MAILDEV_AUTO_RELAY_RULES` | Filter rules for auto relay mode                                                          |
 | `--web-user <user>`              | `MAILDEV_WEB_USER`         | HTTP user for GUI                                                                         |
@@ -175,6 +176,13 @@ maildev --outgoing-host smtp.gmail.com \
         --outgoing-user 'you@gmail.com' \
         --outgoing-pass '<pass>'
 ```
+
+By default, MailDev upgrades the relay connection with STARTTLS if the server offers it.
+With `--outgoing-secure`, MailDev uses TLS from the start and `--outgoing-ignore-tls` has no effect.
+
+Use `--outgoing-ignore-tls` only for a trusted local test relay that advertises STARTTLS
+but cannot complete the upgrade. Without `--outgoing-secure`, this leaves the connection
+unencrypted and can expose message contents and SMTP credentials.
 
 ### Auto Relay Mode
 

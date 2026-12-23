@@ -198,6 +198,13 @@ describe('APIServer', () => {
       // Verify it was saved
       const saved = await storage.getById('test-789')
       expect(saved?.read).toBe(true)
+
+      // The inbox badge uses the server-wide count on the next refresh.
+      const summary = await server.server.inject({
+        method: 'GET',
+        url: '/api/email/summary',
+      })
+      expect(summary.json().unread).toBe(0)
     })
 
     it('should emit readMail over the socket only on the first open', async () => {

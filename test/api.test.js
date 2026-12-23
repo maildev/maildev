@@ -6,6 +6,7 @@
  */
 
 const assert = require('assert')
+const { once } = require('events')
 const { promisify } = require('util')
 const nodemailer = require('nodemailer')
 const MailDev = require('../index.js')
@@ -88,57 +89,29 @@ describe('MailDev', () => {
         smtp: port
       })
       await maildev.listen()
-      await delay(100)
-
-      let transporter
-      try {
-        transporter = await createTransporter()
-      } catch (err) {
-        return err;
-      }
-
+      const transporter = await createTransporter()
+      const getAllEmail = promisify(maildev.getAllEmail)
 
       try {
         await transporter.sendMail(emailOpts)
-      } catch (err) {
-        if (err) return err
-      }
 
-
-      await delay(100)
-
-      return new Promise(async (resolve, reject) => {
-        const pollDelay = 100;
-        const maxIter = 10;
-        let iter = 0;
-        // We poll here to handle potential races
-        // event emitting is covered in another test
-        while (iter < maxIter) {
-          maildev.getAllEmail(async (err, emails) => {
-            if (err) return resolve(err)
-
-            if (emails.length === 0) {
-              return;
-            }
-
-            try {
-              assert.strictEqual(Array.isArray(emails), true)
-              assert.strictEqual(emails.length, 1)
-              assert.strictEqual(emails[0].text, emailOpts.text)
-            } catch (err) {
-              return reject(err)
-            }
-
-            await waitMailDevShutdown(maildev)
-            await transporter.close()
-            return resolve()
-          });
-
-          iter++;
-          await delay(pollDelay);
+        // The message can be acknowledged before parsing and storage finish.
+        for (let attempt = 0; attempt < 10; attempt++) {
+          const emails = await getAllEmail()
+          if (emails.length > 0) {
+            assert.strictEqual(Array.isArray(emails), true)
+            assert.strictEqual(emails.length, 1)
+            assert.strictEqual(emails[0].text, emailOpts.text)
+            return
+          }
+          await delay(100)
         }
-        reject(`Failed to fetch email after ${iter} attempts`)
-      })
+
+        assert.fail('MailDev did not store the received email')
+      } finally {
+        transporter.close()
+        await waitMailDevShutdown(maildev)
+      }
     })
 
     it('should emit events when receiving emails', async () => {
@@ -148,22 +121,18 @@ describe('MailDev', () => {
         smtp: port
       })
       const transporter = await createTransporter()
-      maildev.listen()
+      await maildev.listen()
 
-      return new Promise((resolve) => {
-        maildev.on('new', async (email) => {
-          try {
-            assert.strictEqual(email.text, emailOpts.text)
-          } catch (err) {
-            return reject (err)
-          }
-          maildev.removeAllListeners()
-          await waitMailDevShutdown(maildev)
-          await transporter.close()
-          resolve()
-        })
-        transporter.sendMail(emailOpts).then(() => {})
-      })
+      try {
+        const [[email]] = await Promise.all([
+          once(maildev, 'new'),
+          transporter.sendMail(emailOpts)
+        ])
+        assert.strictEqual(email.text, emailOpts.text)
+      } finally {
+        transporter.close()
+        await waitMailDevShutdown(maildev)
+      }
     })
   })
 })

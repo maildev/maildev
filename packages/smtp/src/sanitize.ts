@@ -72,16 +72,15 @@ export function replaceCidReferences(
     const cid = normalizeContentId(attachment.contentId)
     if (!cid) continue
 
-    // Match src="cid:xxx" or src='cid:xxx'
+    // Require an attribute boundary so data-src and data-href stay intact.
     const regex = new RegExp(
-      `src=("|')cid:${escapeRegExp(cid)}("|')`,
+      `(?<=\\s)(src|href)=("|')cid:${escapeRegExp(cid)}\\2`,
       'g'
     )
 
     const url = buildAttachmentUrl(emailId, attachment.generatedFileName, baseUrl, basePath)
-    const replacement = `src="${url}"`
 
-    result = result.replace(regex, replacement)
+    result = result.replace(regex, (_match, attribute: string) => `${attribute}="${url}"`)
   }
 
   return result

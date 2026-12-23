@@ -383,12 +383,12 @@ function HtmlContent({ html, viewport }: { html: string | undefined; viewport: s
       >
         <iframe
           ref={iframeRef}
-          srcDoc={html}
+          srcDoc={`<base target="_blank">${html}`}
           className="block min-h-full w-full border-none bg-white"
           style={{
             height: iframeHeight ? `${iframeHeight}px` : '100%',
           }}
-          sandbox="allow-same-origin"
+          sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
           title="Email HTML content"
           onLoad={handleIframeLoad}
         />

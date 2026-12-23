@@ -115,7 +115,7 @@ export function configureOptions(program: Command): void {
     )
     .option(
       '--outgoing-ignore-tls',
-      'Never use STARTTLS for outgoing relay, even if the server offers it'
+      'Skip STARTTLS on plaintext relays (can expose credentials). Has no effect with --outgoing-secure'
     )
     .option(
       '--auto-relay [email]',

@@ -355,11 +355,13 @@ export class APIServer extends EventEmitter {
 
         // Mark as read
         if (!email.read) {
-          email.read = true
-          await this.storage.save(email)
+          // Storage compares the old and new read flags to update the unread count.
+          const updated = { ...email, read: true }
+          await this.storage.save(updated)
           // Let other tabs update their list and unread badge; the tab that
           // opened the email has already done so optimistically.
           this.io?.emit('readMail', { id })
+          return updated
         }
 
         return email

@@ -44,6 +44,9 @@ Key facts:
 ## Comparisons
 - [MailDev vs Mailcatcher](https://maildev.github.io/maildev/docs/vs/mailcatcher/): A factual comparison of MailDev and Mailcatcher, two open-source local SMTP catchers — runtime, install, web UI, API surface, relaying, and AI agent support.
 
+## Blog
+- [MailDev 3.0: a rewrite, and an inbox your agent can read](https://maildev.github.io/maildev/blog/maildev-3-0/) (2026-12-23): MailDev 3.0 is a complete TypeScript rewrite with a new React inbox, a Fastify API, and a built-in MCP server so AI coding agents can read your development mail.
+
 ## Markdown mirrors
 Every documentation page above is also published as plain markdown at the same
 path with the trailing slash replaced by `.md` — for example

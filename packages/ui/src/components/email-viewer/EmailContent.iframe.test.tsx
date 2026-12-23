@@ -6,7 +6,11 @@ import { EmailContent } from './EmailContent'
 // Stub the data hooks so the HTML view renders without a QueryClient or network.
 vi.mock('../../hooks/useEmails', () => ({
   useEmailHtml: () => ({
-    data: '<html><body><a href="https://example.com" target="_blank">link</a></body></html>',
+    data: `<html><body>
+      <a href="https://example.com">default</a>
+      <a href="https://example.com" target="_blank">new tab</a>
+      <a href="#details" target="_self">details</a>
+    </body></html>`,
   }),
   useEmailSource: () => ({ data: undefined }),
 }))
@@ -30,7 +34,17 @@ const emailWithHtml: Email = {
   },
 }
 
-describe('EmailContent HTML preview iframe sandbox', () => {
+describe('EmailContent HTML preview', () => {
+  it('defaults links to a new tab without overriding explicit targets', () => {
+    render(<EmailContent email={emailWithHtml} />)
+
+    // jsdom does not load srcdoc into the iframe.
+    const iframe = screen.getByTitle<HTMLIFrameElement>('Email HTML content')
+    const doc = new DOMParser().parseFromString(iframe.srcdoc, 'text/html')
+    expect(doc.head.querySelector('base[target]')?.getAttribute('target')).toBe('_blank')
+    expect(Array.from(doc.links, (link) => link.target)).toEqual(['', '_blank', '_self'])
+  })
+
   it('allows target="_blank" links to open while keeping scripts disabled', () => {
     render(<EmailContent email={emailWithHtml} />)
 

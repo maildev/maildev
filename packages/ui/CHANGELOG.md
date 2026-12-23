@@ -1,5 +1,25 @@
 # @maildev/ui
 
+## 3.0.1
+
+### Patch Changes
+
+- [#607](https://github.com/maildev/maildev/pull/607) [`413e9cc`](https://github.com/maildev/maildev/commit/413e9cc878892822a235c3516e65b867c7e2b769) Thanks [@maflorezp](https://github.com/maflorezp)! - Fix the email list stopping after 100 emails. The infinite-scroll sentinel was
+  observed against the viewport, so the sidebar's scroll container clipped it
+  before `rootMargin` could apply, and the zero-height sentinel never counted as
+  visible at the bottom of the list. It is now observed against its scroll
+  container.
+
+- Update the static file server, Socket.IO client and UI build dependencies.
+
+- [#604](https://github.com/maildev/maildev/pull/604) [`ecefd65`](https://github.com/maildev/maildev/commit/ecefd65c1e9b18bab227cab06e48f389ff6b3298) Thanks [@Robertpaschal](https://github.com/Robertpaschal)! - Open links with no target or `target="_blank"` in a new tab so the email preview stays in place.
+
+- [#617](https://github.com/maildev/maildev/pull/617) [`a52e9b3`](https://github.com/maildev/maildev/commit/a52e9b3fbf0aef9713e758125bdda0a70cbf5f20) Thanks [@djfarrelly](https://github.com/djfarrelly)! - Keep the sidebar toggle tooltip visible at the left edge of the inbox.
+
+- [#601](https://github.com/maildev/maildev/pull/601) [`a56ea55`](https://github.com/maildev/maildev/commit/a56ea5571f8f3dbca3b335c81e3906d9e8a0590d) Thanks [@sean0407](https://github.com/sean0407)! - Serve the web interface for root requests with a missing or wildcard Accept header.
+
+- Updated `@maildev/core@3.0.1`.
+
 ## 3.0.0
 
 ### Major Changes

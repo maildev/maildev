@@ -1,5 +1,15 @@
 # @maildev/api
 
+## 3.0.1
+
+### Patch Changes
+
+- Update Fastify, Socket.IO and the MCP SDK.
+
+- [#615](https://github.com/maildev/maildev/pull/615) [`3fc18e5`](https://github.com/maildev/maildev/commit/3fc18e5b0751aa4483caa3bcedc3c25338aa73d6) Thanks [@djfarrelly](https://github.com/djfarrelly)! - Update the inbox unread count when opening an email so the favicon badge stays accurate after a refresh.
+
+- Updated `@maildev/core@3.0.1`, `@maildev/smtp@3.0.1`, `@maildev/mcp@3.0.1`.
+
 ## 3.0.0
 
 ### Major Changes

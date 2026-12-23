@@ -1,6 +1,23 @@
 import { describe, it, expect } from 'vitest'
 import { parseEmailBuffer } from '../parser.js'
 
+it('generates plain text for HTML-only mail', async () => {
+  const parsed = await parseEmailBuffer('Content-Type: text/html\r\n\r\n<p>Release <b>candidate</b></p>')
+  expect(parsed.text?.trim()).toBe('Release candidate')
+})
+
+describe('parseEmailBuffer priority', () => {
+  it.each([
+    ['X-Priority: 1', 'high'],
+    ['Priority: normal', 'normal'],
+    ['Importance: low', 'low'],
+    ['Subject: no priority', undefined],
+  ])('reads the normalized priority for %s', async (header, expected) => {
+    const parsed = await parseEmailBuffer(`${header}\r\n\r\nhello`)
+    expect(parsed.priority).toBe(expected)
+  })
+})
+
 describe('parseEmailBuffer attachment contentId', () => {
   it('stores the bare contentId stripped of the Content-ID angle brackets', async () => {
     const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><rect width="4" height="4"/></svg>')

@@ -45,6 +45,8 @@ export async function parseEmailBuffer(source: Buffer | string): Promise<ParsedE
  * Transform mailparser output to our internal ParsedEmail format
  */
 function transformParsedMail(parsed: ParsedMail): ParsedEmail {
+  // Mailparser normalizes X-Priority, Importance and related headers here.
+  const priority = parsed.headers.get('priority')
   return {
     subject: parsed.subject,
     from: transformAddressObject(parsed.from),
@@ -58,7 +60,7 @@ function transformParsedMail(parsed: ParsedMail): ParsedEmail {
     headers: transformHeaders(parsed.headers),
     messageId: parsed.messageId,
     inReplyTo: parsed.inReplyTo,
-    priority: parsed.priority,
+    priority: priority === 'high' || priority === 'normal' || priority === 'low' ? priority : undefined,
     attachments: parsed.attachments?.map(transformAttachment),
   }
 }

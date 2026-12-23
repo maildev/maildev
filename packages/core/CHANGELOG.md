@@ -1,5 +1,11 @@
 # @maildev/core
 
+## 3.0.1
+
+### Patch Changes
+
+- [#594](https://github.com/maildev/maildev/pull/594) [`06ffc7d`](https://github.com/maildev/maildev/commit/06ffc7d56e4fcd13aad2ea2a8354f29ce124bf70) Thanks [@cpruijsen](https://github.com/cpruijsen)! - Expose the `Reply-To` header as `email.replyTo` on stored emails and the REST API ([#230](https://github.com/maildev/maildev/issues/230)).
+
 ## 3.0.0
 
 ### Major Changes

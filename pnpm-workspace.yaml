@@ -1,48 +1,35 @@
 packages:
   - 'packages/*'
+# Security floors for transitive dependencies in the workspace and Docker image.
 overrides:
-  # Dedupe fastify to a single version: the ui peer dep otherwise resolves to an
-  # older 5.7.x than api's, which both breaks type-checking (two FastifyInstance
-  # identities) and leaves the older copy on a pre-5.7.3 (vulnerable) release.
-  fastify: ^5.10.0
-  # hono is only a peer dep of @hono/node-server (pulled in transitively by the
-  # MCP SDK), so nothing pins it — force the patched line. See GHSA advisories.
-  hono: 4.12.28
-  '@hono/node-server': ^1.19.10
-  # @types/smtp-server transitively pulls @types/nodemailer@6.4.20+, which wrongly
-  # declares @aws-sdk/client-ses as a runtime dep (DefinitelyTyped regression),
-  # dragging in the entire aws-sdk tree (incl. the critical fast-xml-parser CVE).
-  # Pin to the last release before that regression.
-  '@types/nodemailer': 6.4.17
-  # Deep transitive advisories in shipped deps. All same-major, backward-compatible
-  # patch/minor bumps forced to their fixed releases:
-  #   qs / path-to-regexp -> via the MCP SDK's bundled Express 5 HTTP transport
-  #   fast-uri / ajv       -> via fastify's JSON-schema compiler
-  #   ws / socket.io-parser -> via socket.io + socket.io-client
-  qs: ^6.14.2
-  path-to-regexp: ^8.4.0
-  fast-uri: ^3.1.1
-  # Only the 8.x copy (fastify's schema compiler) is vulnerable — must NOT touch
-  # eslint's ajv 6.x, whose API is incompatible with 8.x.
-  ajv@8: ^8.18.0
-  ws: ^8.20.1
-  socket.io-parser: ^4.2.6
-  # Dev-only build/test toolchain (glob, eslint, vite, sass, babel chains — never
-  # published). Version-keyed entries bump ONLY the vulnerable major so newer
-  # copies keep their own API; plain entries have a single major in the tree.
-  minimatch@3: ^3.1.3
-  minimatch@9: ^9.0.7
-  picomatch@2: ^2.3.2
-  picomatch@4: ^4.0.4
-  brace-expansion@1: ^1.1.13
-  brace-expansion@2: ^2.0.3
-  js-yaml@3: ^3.15.0
-  js-yaml@4: ^4.1.2
-  flatted: ^3.4.0
-  rollup: ^4.59.0
-  postcss: ^8.5.10
-  immutable: ^5.1.5
-  '@babel/core': ^7.29.1
+  '@hono/node-server@<2.1.6': ^2.1.6
+  '@humanfs/node@<0.16.8': ^0.16.8
+  'baseline-browser-mapping@<2.11': ^2.11.0
+  'body-parser@<2.4.0': ^2.4.0
+  'brace-expansion@<2': ^1.1.16
+  'brace-expansion@>=2 <3': ^2.1.2
+  'brace-expansion@>=4 <5.0.9': ^5.0.9
+  'browserslist@<4.28.7': ^4.28.7
+  'cross-spawn@<7.1.1': ^7.1.1
+  'engine.io@<6.6.13': ^6.6.13
+  'fast-uri@<3.1.9': ^3.1.9
+  'find-my-way@<9.7': ^9.7.0
+  'hono@<4.13.26': ^4.13.26
+  'html-to-text@<10.0.1': ^10.0.1
+  # mailparser pins htmlparser2 10, which still requires the affected domutils 3.x.
+  'htmlparser2@10>domutils': ^4.1.2
+  'ip-address@<10.7.4': ^10.7.4
+  'js-yaml@<4': ^3.15.2
+  'js-yaml@>=4 <4.3.2': ^4.3.2
+  'nanoid@<4': ^3.3.18
+  'postcss@<8.5.23': ^8.5.23
+  'proxy-addr@<2.0.8': ^2.0.8
+  'qs@<6.16.1': ^6.16.1
+  'semver@>=6 <6.3.2': ^6.3.2
+  'semver@>=7 <7.8.6': ^7.8.6
+  'socket.io-parser@<4.2.7': ^4.2.7
+  'source-map-js@<1.2.2': ^1.2.2
+  'ws@<8.23.0': ^8.23.0
 # esbuild ships prebuilt platform binaries via a postinstall; allow it to run.
 onlyBuiltDependencies:
   - esbuild

@@ -1,6 +1,6 @@
 {
   "name": "@maildev/core",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Core types, utilities, and storage abstraction for MailDev",
   "type": "module",
   "main": "./dist/index.js",
@@ -40,8 +40,8 @@
   },
   "devDependencies": {
     "@types/node": "^22.10.7",
-    "@vitest/coverage-v8": "^4.1.11",
+    "@vitest/coverage-v8": "^4.1.12",
     "typescript": "^5.7.3",
-    "vitest": "^4.1.11"
+    "vitest": "^4.1.12"
   }
 }

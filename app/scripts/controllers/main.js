@@ -43,7 +43,6 @@ app.controller('MainCtrl', [
     }
     $scope.settings = loadSettings(defaultSettings)
 
-    // TODO(v2.3.0): confirm this URL once the 3.0 announcement post is published on the site
     $scope.updateNoticeUrl = 'https://maildev.github.io/maildev/blog/maildev-3-0/'
 
     const updateNoticeKey = 'maildevUpdateNoticeDismissed'

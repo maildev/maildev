@@ -43,6 +43,9 @@
     "maildev": "./bin/maildev"
   },
   "license": "MIT",
+  "publishConfig": {
+    "tag": "legacy"
+  },
   "dependencies": {
     "addressparser": "1.0.1",
     "async": "^3.2.3",

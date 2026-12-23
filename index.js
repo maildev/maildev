@@ -13,7 +13,6 @@ const mailserver = require('./lib/mailserver')
 const logger = require('./lib/logger')
 const { options, appendOptions } = require('./lib/options')
 
-// TODO(v2.3.0): confirm this URL once the 3.0 announcement post is published on the site
 const NOTICE_3_0_URL = 'https://maildev.github.io/maildev/blog/maildev-3-0/'
 const NOTICE_3_0 = 'MailDev 3.0 is out — new inbox UI, persistent mail storage, and an MCP server so coding agents can read your dev inbox. Announcement: ' + NOTICE_3_0_URL
 

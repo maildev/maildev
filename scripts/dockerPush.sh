@@ -1,15 +1,9 @@
 #!/bin/bash
-# Requires:
-#   jq (https://stedolan.github.io/jq/)
+set -euo pipefail
 
-# Build cross platform by default
-DEFAULT_PLATFORM="linux/amd64,linux/arm64"
-PLATFORM="${1:-$DEFAULT_PLATFORM}"
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+PLATFORM="${1:-linux/amd64,linux/arm64}"
+VERSION=$(node -p 'require("./package.json").version')
 
-VERSION=`npm version --json | jq -r .maildev`
-
-CMD="docker buildx build --push --platform $PLATFORM -t maildev/maildev:$VERSION -t maildev/maildev:latest ."
-
-echo "Running $CMD..."
-
-$CMD
+# The v2 branch publishes only its version tag. Docker Hub latest tracks 3.x.
+exec docker buildx build --pull --push --platform "$PLATFORM" --tag "maildev/maildev:$VERSION" .

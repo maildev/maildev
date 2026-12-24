@@ -15,6 +15,8 @@ const ENV_MAPPING: Record<string, keyof PartialMailDevConfig> = {
   MAILDEV_IP: 'ip',
   MAILDEV_INCOMING_USER: 'incomingUser',
   MAILDEV_INCOMING_PASS: 'incomingPass',
+  MAILDEV_INCOMING_CERT: 'incomingCert',
+  MAILDEV_INCOMING_KEY: 'incomingKey',
   MAILDEV_MAX_MESSAGE_SIZE: 'maxMessageSize',
 
   // Web/API

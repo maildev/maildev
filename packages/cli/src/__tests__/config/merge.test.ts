@@ -58,6 +58,32 @@ describe('resolveConfig', () => {
     expect(config.web).toBe(5080)
   })
 
+  it('loads incoming SMTP TLS certificate and key paths from the environment', async () => {
+    process.env.MAILDEV_INCOMING_SECURE = 'true'
+    process.env.MAILDEV_INCOMING_CERT = '/config/maildev.crt'
+    process.env.MAILDEV_INCOMING_KEY = '/config/maildev.key'
+
+    const { config } = await resolveConfig()
+
+    expect(config.incomingSecure).toBe(true)
+    expect(config.incomingCert).toBe('/config/maildev.crt')
+    expect(config.incomingKey).toBe('/config/maildev.key')
+  })
+
+  it('prefers incoming TLS flags over environment paths', async () => {
+    process.env.MAILDEV_INCOMING_CERT = '/env/cert.pem'
+    process.env.MAILDEV_INCOMING_KEY = '/env/key.pem'
+
+    const { config } = await resolveConfig({
+      incomingSecure: true,
+      incomingCert: '/cli/cert.pem',
+      incomingKey: '/cli/key.pem',
+    })
+
+    expect(config.incomingCert).toBe('/cli/cert.pem')
+    expect(config.incomingKey).toBe('/cli/key.pem')
+  })
+
   it('should prioritize CLI options over environment variables', async () => {
     process.env.MAILDEV_SMTP_PORT = '4025'
 

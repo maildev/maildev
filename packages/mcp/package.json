@@ -1,6 +1,6 @@
 {
   "name": "@maildev/mcp",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "MCP (Model Context Protocol) server for Claude integration with MailDev",
   "type": "module",
   "main": "./dist/index.js",
@@ -44,12 +44,12 @@
   },
   "dependencies": {
     "@maildev/core": "workspace:*",
-    "@modelcontextprotocol/sdk": "^1.29.0",
-    "zod": "^3.24.1"
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^22.10.5",
     "typescript": "^5.7.3",
-    "vitest": "^4.1.11"
+    "vitest": "^4.1.12"
   }
 }

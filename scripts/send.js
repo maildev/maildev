@@ -43,7 +43,7 @@ const messages = [
           '<p>The wax at the bank was surfer wax!!!</p>' +
           '</body></html>',
     attachments: [
-      { fileName: 'notes.txt', content: 'Info on surf board wax', contentType: 'text/plain' }
+      { filename: 'notes.txt', content: 'Info on surf board wax', contentType: 'text/plain' }
     ]
   },
 

@@ -42,6 +42,8 @@ fi
 
 ARGS=(
   --builder "$BUILDER"
+  --pull
+  --no-cache-filter prod
   --platform "$PLATFORM"
   --tag "$IMAGE:$VERSION"
   --tag "$IMAGE:latest"

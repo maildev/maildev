@@ -1,5 +1,36 @@
 # @maildev/smtp
 
+## 3.0.1
+
+### Patch Changes
+
+- [#594](https://github.com/maildev/maildev/pull/594) [`06ffc7d`](https://github.com/maildev/maildev/commit/06ffc7d56e4fcd13aad2ea2a8354f29ce124bf70) Thanks [@cpruijsen](https://github.com/cpruijsen)! - Expose the `Reply-To` header as `email.replyTo` on stored emails and the REST API ([#230](https://github.com/maildev/maildev/issues/230)).
+
+- [#598](https://github.com/maildev/maildev/pull/598) [`fdac633`](https://github.com/maildev/maildev/commit/fdac63354edc4cc005e9b34a9f58a8a5554bb78b) Thanks [@dualfroz](https://github.com/dualfroz)! - Fail the relay when the outgoing server cannot be reached. The connection
+  error was only logged, so the relay never finished: with auto-relay on, the
+  SMTP client sending to MailDev never got its reply, and the manual relay
+  request never answered.
+
+- [#598](https://github.com/maildev/maildev/pull/598) [`fdac633`](https://github.com/maildev/maildev/commit/fdac63354edc4cc005e9b34a9f58a8a5554bb78b) Thanks [@dualfroz](https://github.com/dualfroz)! - Close the raw `.eml` stream when a relay does not send it ([#423](https://github.com/maildev/maildev/issues/423)). Every relay
+  that ended without sending (no recipients left after the auto-relay rules, or
+  an error from the outgoing server) kept one file descriptor open, so a
+  long-running instance eventually hit the descriptor limit and auto-relay
+  stopped working.
+
+- [#599](https://github.com/maildev/maildev/pull/599) [`2c0e7f9`](https://github.com/maildev/maildev/commit/2c0e7f94e8ea8ba74f96aea0aa762b7a8d0a955a) Thanks [@dualfroz](https://github.com/dualfroz)! - Skip the reverse DNS lookup of connecting SMTP clients ([#104](https://github.com/maildev/maildev/issues/104)). The resolved
+  hostname was never used, and without a network the lookup held back the
+  greeting on every connection until it timed out.
+
+- [#597](https://github.com/maildev/maildev/pull/597) [`d2f97ac`](https://github.com/maildev/maildev/commit/d2f97ac93e1a2c0a5b545d7e57999d234c421a8d) Thanks [@dualfroz](https://github.com/dualfroz)! - Add `--outgoing-ignore-tls` / `MAILDEV_OUTGOING_IGNORE_TLS` (`outgoingIgnoreTls`,
+  `ignoreTLS` on the relay config) to skip STARTTLS on plaintext relays ([#377](https://github.com/maildev/maildev/issues/377)).
+  This can expose messages and credentials. It has no effect with `--outgoing-secure`.
+
+- Update the SMTP server, Nodemailer, mailparser and HTML sanitization dependencies. Read message priority from the normalized header for `X-Priority`, `Priority` and `Importance`.
+
+- [#591](https://github.com/maildev/maildev/pull/591) [`ab99844`](https://github.com/maildev/maildev/commit/ab99844c8186022d28b9f96d1dc178db8a1ba4f7) Thanks [@Shadorux](https://github.com/Shadorux)! - Rewrite matching `cid:` references in link `href` attributes to their MailDev attachment URLs.
+
+- Updated `@maildev/core@3.0.1`.
+
 ## 3.0.0
 
 ### Major Changes

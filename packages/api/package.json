@@ -1,6 +1,6 @@
 {
   "name": "@maildev/api",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "REST API and WebSocket server for MailDev",
   "type": "module",
   "main": "./dist/index.js",
@@ -36,22 +36,22 @@
     "directory": "packages/api"
   },
   "engines": {
-    "node": ">=20.0.0"
+    "node": "^20.19.0 || ^22.12.0 || >=24.0.0"
   },
   "dependencies": {
     "@fastify/cors": "^10.0.2",
     "@maildev/core": "workspace:*",
     "@maildev/mcp": "workspace:*",
     "@maildev/smtp": "workspace:*",
-    "@modelcontextprotocol/sdk": "^1.29.0",
-    "fastify": "^5.12.1",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "fastify": "^5.12.10",
     "fastify-plugin": "^5.0.1",
-    "socket.io": "^4.8.3"
+    "socket.io": "^4.8.4"
   },
   "devDependencies": {
     "@types/node": "^22.10.7",
     "tsx": "^4.19.0",
     "typescript": "^5.7.3",
-    "vitest": "^4.1.11"
+    "vitest": "^4.1.12"
   }
 }

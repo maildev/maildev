@@ -19,7 +19,7 @@ The root `package.json` is `private` (legacy v2 code) and is **not** published.
 
 ## Prerequisites
 
-- Node.js `>=20`
+- Node.js `^20.19.0 || ^22.12.0 || >=24.0.0` (use a current patched LTS release)
 - [pnpm](https://pnpm.io) `10.34.4` (pinned via `packageManager`)
 
 ## Development
@@ -190,6 +190,8 @@ is needed. The image is published as `maildev/maildev:<version>` and
 
 Notes:
 
+- Both Docker build scripts pull the current Node 22 Alpine base. The Dockerfile
+  rejects cached Node 22 releases older than 22.23.4 (CVE-2026-111497).
 - The tag must point at `HEAD`: run the Docker scripts on the tagged release
   commit. To build or push an arbitrary commit, tag it first
   (e.g. `git tag maildev@1.2.3`).

@@ -187,7 +187,7 @@ export class RelayClient {
     }
 
     return new Promise((resolve, reject) => {
-      this.client!.login(this.config.auth!, (err?: Error) => {
+      this.client!.login(this.config.auth!, (err) => {
         if (err) {
           this.logger.error('Outgoing client login error:', err)
           reject(err)

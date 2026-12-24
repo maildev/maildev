@@ -1,5 +1,39 @@
 # maildev
 
+## 3.0.1
+
+### Security and installation
+
+- Refresh the Docker image with a patched Node 22 Alpine base and updated system packages. Builds reject Node 22 releases older than 22.23.4 to guard against [CVE-2026-111497](https://nodejs.org/en/blog/vulnerability/october-2026-security-releases) ([#608](https://github.com/maildev/maildev/issues/608)).
+- Update the SMTP, HTML sanitization, API and MCP dependencies. For npm installs, use a current patched Node 22 or 24 release. The updated HTML sanitizer requires Node `^20.19.0 || ^22.12.0 || >=24.0.0`.
+
+**npm audit** may still flag [domutils 3.x](https://github.com/advisories/GHSA-42h4-gpjh-8xhf) through `mailparser` and `htmlparser2`. The Docker image and pnpm workspace use the patched version. For a local npm install, merge this [override](https://docs.npmjs.com/cli/v11/configuring-npm/package-json/#overrides) into the project’s root `package.json` and run `npm install` and `npm audit` again.
+
+```json
+{
+  "overrides": {
+    "htmlparser2@10": { "domutils": "4.1.2" }
+  }
+}
+```
+
+This applies to all copies of `htmlparser2@10` in the project. Test other consumers before adopting it. For global CLI users, the Docker image provides the patched dependency without a project override.
+
+### Inbox and API
+
+- Scroll past the first 100 messages ([#607](https://github.com/maildev/maildev/pull/607)) and keep the unread badge accurate after opening mail and refreshing ([#615](https://github.com/maildev/maildev/pull/615)).
+- Open preview links with no target or `target="_blank"` in a new tab ([#604](https://github.com/maildev/maildev/pull/604)). Follow `cid:` links to the matching attachment ([#591](https://github.com/maildev/maildev/pull/591)).
+- Keep the sidebar tooltip on screen ([#617](https://github.com/maildev/maildev/pull/617)) and serve the inbox for root requests with a missing or wildcard `Accept` header ([#601](https://github.com/maildev/maildev/pull/601)).
+- Read the parsed `Reply-To` addresses from `email.replyTo` ([#594](https://github.com/maildev/maildev/pull/594)). Message priority now reflects `X-Priority`, `Priority` and `Importance`.
+
+### SMTP and configuration
+
+- Greet SMTP clients promptly when offline ([#599](https://github.com/maildev/maildev/pull/599)). Relay requests now return errors when the outgoing server is unreachable and release file handles after skipped or failed sends ([#598](https://github.com/maildev/maildev/pull/598)).
+- Set `MAILDEV_HTTPS=false` without supplying certificates ([#596](https://github.com/maildev/maildev/pull/596)). The default temporary mail directory is now separate for each user on systems with user IDs. Explicit mail directories are unchanged ([#593](https://github.com/maildev/maildev/pull/593)).
+- Use `--outgoing-ignore-tls` or `MAILDEV_OUTGOING_IGNORE_TLS` to skip STARTTLS on plaintext relays ([#597](https://github.com/maildev/maildev/pull/597)). **This can expose messages and credentials.** The option has no effect with `--outgoing-secure`.
+
+Thanks to @cpruijsen, @dualfroz, @maflorezp, @Robertpaschal, @sean0407, @Shadorux and @djfarrelly.
+
 ## 3.0.0
 
 ### Major Changes

@@ -1,4 +1,5 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest'
+import { Readable } from 'node:stream'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { APIServer, createAPIServer } from '../server.js'
 import { MemoryStorage, type Email } from '@maildev/core'
 
@@ -253,6 +254,53 @@ describe('GET /api/email pagination', () => {
     const response = await server.server.inject({ method: 'GET', url: '/api/email' })
 
     expect(response.json()).toHaveLength(10)
+  })
+
+  it('streams a JSON array with the same message bodies and ordering', async () => {
+    await storage.save(createTestEmail('large', { text: '📨 "\n'.repeat(20000) }))
+
+    const response = await server.server.inject({ method: 'GET', url: '/api/email' })
+
+    expect(response.headers['content-type']).toContain('application/json')
+    expect(response.body).toBe(JSON.stringify(await storage.getAll()))
+  })
+
+  it('stops serializing when the reader stops consuming the stream', async () => {
+    // Put more than a stream buffer ahead of the last message.
+    await storage.save(createTestEmail('large', { text: 'x'.repeat(256 * 1024) }))
+    const last = createTestEmail('last')
+    const readBody = vi.fn(() => 'last body')
+    Object.defineProperty(last, 'text', { enumerable: true, get: readBody })
+    await storage.save(last)
+
+    server.server.addHook('onSend', async (_request, _reply, payload) => {
+      if (!(payload instanceof Readable)) throw new Error('Expected a response stream')
+      // Breaking out of the iterator cancels the stream after the first chunk.
+      for await (const chunk of payload) {
+        return chunk
+      }
+    })
+
+    const response = await server.server.inject({ method: 'GET', url: '/api/email' })
+    expect(response.body.startsWith('[')).toBe(true)
+    expect(readBody).not.toHaveBeenCalled()
+  })
+
+  it('answers HEAD without loading the mailbox', async () => {
+    const getAll = vi.spyOn(storage, 'getAll')
+    const response = await server.server.inject({ method: 'HEAD', url: '/api/email' })
+
+    expect(response.statusCode).toBe(200)
+    expect(response.headers['content-type']).toContain('application/json')
+    expect(response.body).toBe('')
+    expect(getAll).not.toHaveBeenCalled()
+  })
+
+  it('returns an empty array when the requested page has no messages', async () => {
+    for (const query of ['skip=100', 'limit=0']) {
+      const response = await server.server.inject({ method: 'GET', url: `/api/email?${query}` })
+      expect(response.json()).toEqual([])
+    }
   })
 
   it('should honour limit', async () => {

@@ -172,6 +172,9 @@ Environment Variables:
   MAILDEV_WEB_IP        Web bind address (default: 0.0.0.0)
   MAILDEV_INCOMING_USER SMTP username
   MAILDEV_INCOMING_PASS SMTP password
+  MAILDEV_INCOMING_SECURE Enable implicit TLS for incoming SMTP
+  MAILDEV_INCOMING_CERT Path to the SMTP TLS certificate
+  MAILDEV_INCOMING_KEY  Path to the SMTP TLS private key
   MAILDEV_WEB_USER      Web auth username
   MAILDEV_WEB_PASS      Web auth password
   MAILDEV_MAIL_DIRECTORY Directory for persisting emails

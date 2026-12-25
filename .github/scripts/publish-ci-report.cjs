@@ -244,6 +244,7 @@ function healingReport(r, context) {
     ),
     `Agent **${duration(r.agentMs)}**`,
     [
+      r.agentMode && 'Agent mode ' + literal(r.agentMode),
       r.model && 'Model ' + literal(r.model),
       r.thinking && 'Thinking ' + literal(r.thinking),
       'Auto-fix ' + (r.autoFix ? 'on' : 'off'),

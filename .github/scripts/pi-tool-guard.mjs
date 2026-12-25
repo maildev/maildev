@@ -25,5 +25,7 @@ export default function guard(pi) {
       return blocked
     }
   })
-  pi.on('session_start', () => pi.setActiveTools(['read', 'ls', 'edit']))
+  pi.on('session_start', () =>
+    pi.setActiveTools(limit === 1 ? [] : editable.size ? ['read', 'ls', 'edit'] : ['read', 'ls'])
+  )
 }

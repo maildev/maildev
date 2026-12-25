@@ -1,3 +1,4 @@
+import { runWorkflow, maxCalls } from './agent-workflow.mjs'
 import { spawn, spawnSync } from 'node:child_process'
 import {
   appendFileSync,
@@ -22,7 +23,7 @@ const env = process.env
 const apiKey = env.LLM_API_KEY
 delete env.LLM_API_KEY
 const checkout = realpathSync('source')
-const maxCalls = 6 // Per repair attempt.
+
 const agents = fileURLToPath(new URL('../agents/', import.meta.url))
 const guard = fileURLToPath(new URL('./pi-tool-guard.mjs', import.meta.url))
 const readJSON = (path) => JSON.parse(readFileSync(path, 'utf8'))
@@ -65,7 +66,8 @@ function configure(directory, metrics) {
 }
 
 // One Pi process can make multiple model calls and execute native tools.
-async function runPi(directory, input, metrics, timeout, trace) {
+async function runPi(directory, input, metrics, timeout, trace, turns, prompt) {
+  const limit = metrics.calls + turns
   if (!apiKey) throw new RepairError('AUTH_ERROR', 'Missing LLM_API_KEY')
   // Project-local Pi settings must never override the trusted agent configuration.
   if (lstatSync(join(checkout, '.pi'), { throwIfNoEntry: false }))
@@ -79,7 +81,7 @@ async function runPi(directory, input, metrics, timeout, trace) {
       '--agent-dir',
       directory,
       '--system-prompt',
-      readFileSync(join(agents, 'healer.md'), 'utf8'),
+      prompt,
       '--offline',
       '--no-session',
       '--no-extensions',
@@ -99,8 +101,8 @@ async function runPi(directory, input, metrics, timeout, trace) {
         HOME: directory,
         PATH: env.PATH,
         LLM_API_KEY: apiKey,
-        CI_EDITABLE: JSON.stringify(input.editable),
-        CI_TURNS: String(maxCalls),
+        CI_EDITABLE: JSON.stringify(input.editable ?? []),
+        CI_TURNS: String(turns),
       },
     }
   )
@@ -111,7 +113,7 @@ async function runPi(directory, input, metrics, timeout, trace) {
   })
   const timer = setTimeout(() => child.kill('SIGKILL'), timeout)
   child.stdin.on('error', () => {}) // A failed launch can close stdin before the write.
-  child.stdin.end(JSON.stringify({ ...input, turns: maxCalls }))
+  child.stdin.end(JSON.stringify({ ...input, turns }))
   let bytes = 0
   child.stdout.on('data', (chunk) => {
     bytes += chunk.length
@@ -126,7 +128,7 @@ async function runPi(directory, input, metrics, timeout, trace) {
       throw new RepairError('INVALID_RESPONSE', 'Pi output limit exceeded')
     if (child.killed) throw new RepairError('TIMEOUT', 'Pi session timed out')
     if (status === -1) throw new RepairError('AGENT_ERROR', 'Pi failed to start')
-    if (metrics.calls > maxCalls)
+    if (metrics.calls > limit || metrics.calls > maxCalls)
       throw new RepairError('BUDGET_EXHAUSTED', 'Model call limit exceeded')
     const result = session.result()
     if (status !== 0) throw new RepairError('AGENT_ERROR', 'Pi exited unsuccessfully')
@@ -155,6 +157,7 @@ async function heal(report, repo) {
   const start = Date.now()
   const completed = repairHistory(checkout, report.head).length
   const metrics = {
+    agentMode: healing.agentMode === undefined ? 'single' : healing.agentMode,
     maxAttempts: maxAttempts(healing),
     autoFix: healing.autoFix ?? true,
     tokens: 0,
@@ -178,6 +181,8 @@ async function heal(report, repo) {
     return { ...result, changes }
   }
   if (decide(report, completed, healing) !== 'heal') return finish('skip', 'Ineligible run')
+  if (!['single', 'multi'].includes(metrics.agentMode))
+    return finish('needs-human', 'Expected single or multi agentMode')
   if (typeof metrics.autoFix !== 'boolean') return finish('needs-human', 'Expected boolean autoFix')
   if (!repo.files.length || repo.files.length > 5)
     return finish(
@@ -222,15 +227,22 @@ async function heal(report, repo) {
     }
     stage = 'CONFIG_ERROR'
     configure(directory, metrics)
-    const timeout = 300000 - (Date.now() - start)
-    if (timeout <= 0) throw new RepairError('TIMEOUT', 'Healing time budget exhausted')
+    const healer = readFileSync(join(agents, 'healer.md'), 'utf8')
+    async function run(role, input, turns, instruction) {
+      const timeout = 300000 - (Date.now() - start)
+      if (timeout <= 0) throw new RepairError('TIMEOUT', 'Healing time budget exhausted')
+      const prompt =
+        role === 'healer' ? [healer, instruction].filter(Boolean).join('\n') : instruction
+      trace.log('session.start', { role, turns })
+      return runPi(directory, input, metrics, timeout, trace, turns, prompt)
+    }
     stage = 'INVALID_RESPONSE'
-    trace.log('agent.start', { model: metrics.model })
+    trace.log('agent.start', { model: metrics.model, agentMode: metrics.agentMode })
     const begin = Date.now()
     let result
     try {
-      result = await runPi(
-        directory,
+      result = await runWorkflow(
+        metrics.agentMode,
         {
           failures,
           diff: repo.diff(),
@@ -239,8 +251,7 @@ async function heal(report, repo) {
           previousRepair: completed ? repo.lastRepair() : undefined,
         },
         metrics,
-        timeout,
-        trace
+        run
       )
     } finally {
       metrics.agentMs = Date.now() - begin

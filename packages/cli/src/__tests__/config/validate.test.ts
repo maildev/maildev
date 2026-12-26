@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { validateConfig, formatValidationErrors } from '../../config/validate.js'
 import { getDefaultConfig } from '../../config/defaults.js'
 import type { MailDevConfig } from '../../config/types.js'
+import type { LogFormat } from '../../utils/logger.js'
 
 describe('validateConfig', () => {
   const createConfig = (overrides: Partial<MailDevConfig> = {}): MailDevConfig => ({
@@ -79,6 +80,20 @@ describe('validateConfig', () => {
       const result = validateConfig(createConfig({ maxMessageSize: 1.5 }))
       expect(result.valid).toBe(false)
       expect(result.errors.some((e) => e.field === 'maxMessageSize')).toBe(true)
+    })
+  })
+
+  describe('log format validation', () => {
+    it('should accept text and json', () => {
+      expect(validateConfig(createConfig({ logFormat: 'text' })).valid).toBe(true)
+      expect(validateConfig(createConfig({ logFormat: 'json' })).valid).toBe(true)
+    })
+
+    it('should reject an unknown format', () => {
+      const config = createConfig({ logFormat: 'yaml' as LogFormat })
+      const result = validateConfig(config)
+      expect(result.valid).toBe(false)
+      expect(result.errors.some((e) => e.field === 'logFormat')).toBe(true)
     })
   })
 

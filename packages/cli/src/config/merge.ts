@@ -10,6 +10,7 @@ import { getDefaultConfig } from './defaults.js'
 import { loadEnvConfig } from './env.js'
 import { loadConfig } from './loader.js'
 import type { HideableExtension } from '@maildev/smtp'
+import type { LogFormat } from '../utils/logger.js'
 
 /**
  * Convert CLI options to partial config
@@ -53,6 +54,7 @@ function cliOptionsToConfig(options: CLIOptions): PartialMailDevConfig {
   if (options.autoRelayRules !== undefined) config.autoRelayRules = options.autoRelayRules
   if (options.mailDirectory !== undefined) config.mailDirectory = options.mailDirectory
   if (options.config !== undefined) config.config = options.config
+  if (options.logFormat !== undefined) config.logFormat = options.logFormat as LogFormat
 
   // Boolean options
   if (options.incomingSecure !== undefined) config.incomingSecure = options.incomingSecure

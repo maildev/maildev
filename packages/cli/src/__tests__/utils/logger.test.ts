@@ -203,6 +203,148 @@ describe('Logger', () => {
   })
 })
 
+describe('Logger json format', () => {
+  let consoleSpy: {
+    log: ReturnType<typeof vi.spyOn>
+    warn: ReturnType<typeof vi.spyOn>
+    error: ReturnType<typeof vi.spyOn>
+  }
+
+  beforeEach(() => {
+    consoleSpy = {
+      log: vi.spyOn(console, 'log').mockImplementation(() => {}),
+      warn: vi.spyOn(console, 'warn').mockImplementation(() => {}),
+      error: vi.spyOn(console, 'error').mockImplementation(() => {}),
+    }
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  /**
+   * Every call must be exactly one string argument holding one line of JSON
+   */
+  const records = (spy: ReturnType<typeof vi.spyOn>): Record<string, unknown>[] =>
+    spy.mock.calls.map((call: unknown[]) => {
+      expect(call).toHaveLength(1)
+      const line = call[0] as string
+      expect(typeof line).toBe('string')
+      expect(line).not.toContain('\n')
+      expect(line).not.toContain('\x1b[')
+      return JSON.parse(line) as Record<string, unknown>
+    })
+
+  it('should write info as one JSON line with timestamp, level and message', () => {
+    const logger = new Logger({ format: 'json' })
+    logger.info('Server started')
+
+    const [record] = records(consoleSpy.log)
+    expect(record).toMatchObject({ level: 'info', message: 'Server started' })
+    expect(new Date(record?.timestamp as string).toISOString()).toBe(record?.timestamp)
+  })
+
+  it('should format additional arguments into the message', () => {
+    const logger = new Logger({ format: 'json' })
+    logger.info('Removed %d email(s)', 3, { foo: 'bar' })
+
+    expect(records(consoleSpy.log)[0]?.message).toBe("Removed 3 email(s) { foo: 'bar' }")
+  })
+
+  it('should keep the level of each method and the stderr routing', () => {
+    const logger = new Logger({ format: 'json', verbose: true })
+    logger.debug('a debug')
+    logger.success('a success')
+    logger.warn('a warning')
+    logger.error('an error')
+
+    expect(records(consoleSpy.log)).toMatchObject([
+      { level: 'debug', message: 'a debug' },
+      { level: 'info', message: 'a success' },
+    ])
+    expect(records(consoleSpy.warn)).toMatchObject([{ level: 'warn', message: 'a warning' }])
+    expect(records(consoleSpy.error)).toMatchObject([{ level: 'error', message: 'an error' }])
+  })
+
+  it('should escape line breaks inside a message', () => {
+    const logger = new Logger({ format: 'json' })
+    logger.error('Configuration errors:\n  - smtp: invalid')
+
+    expect(records(consoleSpy.error)[0]?.message).toBe('Configuration errors:\n  - smtp: invalid')
+  })
+
+  it('should write the banner as a single record', () => {
+    const logger = new Logger({ format: 'json' })
+    logger.banner(['MailDev', '  Version: 3.0.0'])
+
+    expect(records(consoleSpy.log)).toMatchObject([
+      { level: 'info', message: 'MailDev\n  Version: 3.0.0' },
+    ])
+  })
+
+  it('should write a key-value pair as one record', () => {
+    const logger = new Logger({ format: 'json' })
+    logger.keyValue('Port', '1025')
+
+    expect(records(consoleSpy.log)).toMatchObject([{ level: 'info', message: 'Port: 1025' }])
+  })
+
+  it('should write a received email as one record with its fields', () => {
+    const logger = new Logger({ format: 'json' })
+    logger.email('sender@test.com', 'recipient@test.com', 'Test Subject')
+
+    expect(records(consoleSpy.log)).toMatchObject([
+      {
+        level: 'info',
+        message: 'Received: sender@test.com -> recipient@test.com',
+        from: 'sender@test.com',
+        to: 'recipient@test.com',
+        subject: 'Test Subject',
+      },
+    ])
+  })
+
+  it('should write email contents on a single line', () => {
+    const logger = new Logger({ format: 'json' })
+    const email = { subject: 'Test', text: 'line 1\nline 2', to: [{ address: 'a@test.com' }] }
+    logger.emailContents(email)
+
+    expect(records(consoleSpy.log)).toMatchObject([
+      { level: 'info', message: 'Email contents', email },
+    ])
+  })
+
+  it('should skip the blank spacer line', () => {
+    const logger = new Logger({ format: 'json' })
+    logger.info('')
+
+    expect(consoleSpy.log).not.toHaveBeenCalled()
+  })
+
+  it('should still respect verbose and silent', () => {
+    const logger = new Logger({ format: 'json' })
+    logger.debug('hidden')
+    expect(consoleSpy.log).not.toHaveBeenCalled()
+
+    logger.configure({ silent: true })
+    logger.info('hidden')
+    logger.error('hidden')
+    expect(consoleSpy.log).not.toHaveBeenCalled()
+    expect(consoleSpy.error).not.toHaveBeenCalled()
+  })
+
+  it('should switch format with configure', () => {
+    const logger = new Logger()
+    logger.configure({ format: 'json' })
+    logger.info('now json')
+    expect(records(consoleSpy.log)[0]?.message).toBe('now json')
+
+    logger.configure({ format: 'text' })
+    logger.info('now text')
+    expect(consoleSpy.log).toHaveBeenLastCalledWith('now text')
+  })
+})
+
 describe('createLogger', () => {
   it('should create a Logger instance', () => {
     const logger = createLogger()

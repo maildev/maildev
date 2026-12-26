@@ -19,6 +19,7 @@ describe('DEFAULT_CONFIG', () => {
     expect(DEFAULT_CONFIG.verbose).toBe(false)
     expect(DEFAULT_CONFIG.silent).toBe(false)
     expect(DEFAULT_CONFIG.logMailContents).toBe(false)
+    expect(DEFAULT_CONFIG.logFormat).toBe('text')
   })
 
   it('should have MCP disabled by default', () => {

@@ -6,6 +6,7 @@
 
 import { existsSync } from 'node:fs'
 import type { MailDevConfig } from './types.js'
+import { LOG_FORMATS } from '../utils/logger.js'
 
 export interface ValidationError {
   field: string
@@ -174,6 +175,14 @@ export function validateConfig(config: MailDevConfig): ValidationResult {
     errors.push({
       field: 'maxEmails',
       message: 'maxEmails must be a non-negative integer (0 = unlimited)',
+    })
+  }
+
+  // Validate log format
+  if (config.logFormat !== undefined && !LOG_FORMATS.includes(config.logFormat)) {
+    errors.push({
+      field: 'logFormat',
+      message: `logFormat must be one of: ${LOG_FORMATS.join(', ')}`,
     })
   }
 

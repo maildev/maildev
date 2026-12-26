@@ -23,7 +23,14 @@ export { Orchestrator, createOrchestrator, type Servers, type OrchestratorOption
 export { setupShutdownHandlers, removeShutdownHandlers, type ShutdownOptions } from './server/shutdown.js'
 
 // Re-export logger
-export { Logger, createLogger, type LogLevel, type LoggerOptions } from './utils/logger.js'
+export {
+  Logger,
+  createLogger,
+  LOG_FORMATS,
+  type LogLevel,
+  type LogFormat,
+  type LoggerOptions,
+} from './utils/logger.js'
 
 // Re-export CLI options configuration
 export { configureOptions, ENV_VARS, CONFIG_FILES } from './options.js'
@@ -61,6 +68,7 @@ export class MailDev {
     const logger = createLogger({
       verbose: fullConfig.verbose ?? false,
       silent: fullConfig.silent ?? false,
+      format: fullConfig.logFormat ?? 'text',
     })
 
     this.orchestrator = createOrchestrator({

@@ -73,6 +73,7 @@ Usage: maildev [options]
 | `-v, --verbose`                  |                            | Enable verbose logging                                                                    |
 | `--silent`                       |                            | Disable all output                                                                        |
 | `--log-mail-contents`            |                            | Log a JSON representation of each incoming mail                                           |
+| `--log-format <format>`          | `MAILDEV_LOG_FORMAT`       | Log format: `text` (default) or `json`, one JSON object per line for log aggregators      |
 
 ## Storage limit
 

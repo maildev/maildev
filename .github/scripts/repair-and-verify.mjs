@@ -1,10 +1,12 @@
-import { runWorkflow, maxCalls } from './agent-workflow.mjs'
 import { spawn, spawnSync } from 'node:child_process'
 import {
   appendFileSync,
   copyFileSync,
   lstatSync,
   mkdtempSync,
+  symlinkSync,
+  readdirSync,
+  existsSync,
   readFileSync,
   realpathSync,
   rmSync,
@@ -18,17 +20,17 @@ import { fileURLToPath } from 'node:url'
 import { source, decide, repairHistory, maxAttempts } from './repair-policy.cjs'
 import { sanitize } from './format-ci-logs.cjs'
 
+const maxCalls = 6
 const env = process.env
 // Keep the model key out of Git and project subprocesses. Only Pi receives it.
 const apiKey = env.LLM_API_KEY
 delete env.LLM_API_KEY
 const checkout = realpathSync('source')
 
-const agents = fileURLToPath(new URL('../agents/', import.meta.url))
-const guard = fileURLToPath(new URL('./pi-tool-guard.mjs', import.meta.url))
+const piConfig = fileURLToPath(new URL('../pi/', import.meta.url))
 const readJSON = (path) => JSON.parse(readFileSync(path, 'utf8'))
 
-const healing = readJSON(join(agents, 'healing.json'))
+const healing = readJSON(new URL('../healing.json', import.meta.url))
 const clean = (value) =>
   sanitize(apiKey ? String(value).replaceAll(apiKey, '***') : String(value))
     .replace(/[\r\n]+/g, ' ')
@@ -36,9 +38,12 @@ const clean = (value) =>
 class ConfigurationError extends Error {}
 
 function configure(directory, metrics) {
-  const defaultProvider = 'saia'
-  const { model: defaultModel, thinking: defaultThinkingLevel = 'off' } = healing
-  const provider = readJSON(join(agents, 'models.json')).providers[defaultProvider]
+  const {
+    defaultProvider,
+    defaultModel,
+    defaultThinkingLevel = 'off',
+  } = readJSON(join(piConfig, 'settings.json'))
+  const provider = readJSON(join(piConfig, 'models.json')).providers[defaultProvider]
   const model = provider?.models.find((m) => m.id === defaultModel)
   if (!model) throw new ConfigurationError('Unknown model in models.json')
   if (
@@ -52,57 +57,60 @@ function configure(directory, metrics) {
   metrics.model = defaultModel
   metrics.thinking =
     model.compat?.supportsReasoningEffort === false ? 'model-managed' : defaultThinkingLevel
-  // Keep the CI runtime policy fixed. The trusted guard enables tools on session start.
-  const piSettings = {
-    defaultProvider,
-    defaultModel,
-    defaultThinkingLevel,
-    defaultTools: [],
-    retry: { enabled: false, provider: { timeoutMs: 60000, maxRetries: 0 } },
-    compaction: { enabled: false },
+  // Pi shares this isolated agent directory with its children. Keep SYSTEM.md healer-only.
+  for (const file of ['settings.json', 'models.json'])
+    copyFileSync(join(piConfig, file), join(directory, file))
+  symlinkSync(join(piConfig, 'extensions'), join(directory, 'extensions'))
+  if (metrics.agentMode === 'multi') {
+    symlinkSync(join(piConfig, 'agents'), join(directory, 'agents'))
+    if (!env.PI_SUBAGENT || !existsSync(join(env.PI_SUBAGENT, 'index.ts')))
+      throw new ConfigurationError('Missing Pi subagent example')
+    return join(env.PI_SUBAGENT, 'index.ts')
   }
-  writeFileSync(join(directory, 'settings.json'), JSON.stringify(piSettings))
-  copyFileSync(join(agents, 'models.json'), join(directory, 'models.json'))
 }
 
-// One Pi process can make multiple model calls and execute native tools.
-async function runPi(directory, input, metrics, timeout, trace, turns, prompt) {
-  const limit = metrics.calls + turns
+async function runPi(directory, input, metrics, timeout, trace, extension) {
   if (!apiKey) throw new RepairError('AUTH_ERROR', 'Missing LLM_API_KEY')
   // Project-local Pi settings must never override the trusted agent configuration.
   if (lstatSync(join(checkout, '.pi'), { throwIfNoEntry: false }))
     throw new RepairError('POLICY_REJECTED', 'Project Pi settings forbidden')
+  const flags = [
+    '--agent-dir',
+    directory,
+    '--offline',
+    '--no-session',
+    '--no-mcp',
+    '--no-skills',
+    '--no-prompt-templates',
+    '--no-themes',
+    '--no-context-files',
+    '--no-approve',
+  ]
   const child = spawn(
     'pi',
     [
       '--print',
       '--mode',
       'json',
-      '--agent-dir',
-      directory,
       '--system-prompt',
-      prompt,
-      '--offline',
-      '--no-session',
-      '--no-extensions',
-      '--extension',
-      guard,
-      '--no-mcp',
-      '--no-skills',
-      '--no-prompt-templates',
-      '--no-themes',
-      '--no-context-files',
-      '--no-approve',
+      join(piConfig, 'SYSTEM.md'),
+      ...flags,
+      ...(extension ? ['--extension', extension] : []),
     ],
     {
       cwd: checkout,
+      detached: true,
       stdio: ['pipe', 'pipe', 'ignore'],
       env: {
         HOME: directory,
         PATH: env.PATH,
         LLM_API_KEY: apiKey,
         CI_EDITABLE: JSON.stringify(input.editable ?? []),
-        CI_TURNS: String(turns),
+        CI_TURNS: String(maxCalls),
+        PI_OFFLINE: '1',
+        CI_CONTROLLER_PID: String(process.pid),
+        CI_AGENT_MODE: metrics.agentMode,
+        CI_BUDGET: directory,
       },
     }
   )
@@ -111,13 +119,21 @@ async function runPi(directory, input, metrics, timeout, trace, turns, prompt) {
     child.once('error', () => resolve(-1))
     child.once('close', resolve)
   })
-  const timer = setTimeout(() => child.kill('SIGKILL'), timeout)
+  function stopGroup() {
+    if (!child.pid) return
+    try {
+      process.kill(-child.pid, 'SIGKILL')
+    } catch (error) {
+      if (error.code !== 'ESRCH') throw error
+    }
+  }
+  const timer = setTimeout(() => stopGroup(), timeout)
   child.stdin.on('error', () => {}) // A failed launch can close stdin before the write.
-  child.stdin.end(JSON.stringify({ ...input, turns }))
+  child.stdin.end(JSON.stringify({ ...input, turns: maxCalls }))
   let bytes = 0
   child.stdout.on('data', (chunk) => {
     bytes += chunk.length
-    if (bytes > 16 * 1024 * 1024) child.kill('SIGKILL')
+    if (bytes > 16 * 1024 * 1024) stopGroup()
   })
   try {
     for await (const line of createInterface({ input: child.stdout, crlfDelay: Infinity })) {
@@ -126,16 +142,27 @@ async function runPi(directory, input, metrics, timeout, trace, turns, prompt) {
     const status = await exit
     if (bytes > 16 * 1024 * 1024)
       throw new RepairError('INVALID_RESPONSE', 'Pi output limit exceeded')
-    if (child.killed) throw new RepairError('TIMEOUT', 'Pi session timed out')
+    if (child.signalCode) throw new RepairError('TIMEOUT', 'Pi session timed out')
     if (status === -1) throw new RepairError('AGENT_ERROR', 'Pi failed to start')
-    if (metrics.calls > limit || metrics.calls > maxCalls)
+    for (const file of readdirSync(directory).filter((name) => /^usage-\d+$/.test(name))) {
+      const usage = readJSON(join(directory, file))
+      metrics.calls++
+      metrics.tokens += usage.tokens
+      metrics.tools += usage.tools
+      trace.log('subagent.turn', usage)
+    }
+    // Pi emits an aborted assistant message even when the guard prevented the request.
+    const exhausted = existsSync(join(directory, 'exhausted'))
+    if (exhausted)
+      metrics.calls = readdirSync(directory).filter((name) => /^turn-\d+$/.test(name)).length
+    if (exhausted || metrics.calls > maxCalls)
       throw new RepairError('BUDGET_EXHAUSTED', 'Model call limit exceeded')
     const result = session.result()
     if (status !== 0) throw new RepairError('AGENT_ERROR', 'Pi exited unsuccessfully')
     return result
   } finally {
     clearTimeout(timer)
-    if (child.exitCode === null && !child.signalCode) child.kill('SIGKILL')
+    stopGroup()
     await exit
   }
 }
@@ -226,23 +253,16 @@ async function heal(report, repo) {
       }
     }
     stage = 'CONFIG_ERROR'
-    configure(directory, metrics)
-    const healer = readFileSync(join(agents, 'healer.md'), 'utf8')
-    async function run(role, input, turns, instruction) {
-      const timeout = 300000 - (Date.now() - start)
-      if (timeout <= 0) throw new RepairError('TIMEOUT', 'Healing time budget exhausted')
-      const prompt =
-        role === 'healer' ? [healer, instruction].filter(Boolean).join('\n') : instruction
-      trace.log('session.start', { role, turns })
-      return runPi(directory, input, metrics, timeout, trace, turns, prompt)
-    }
+    const extension = configure(directory, metrics)
+    const timeout = 300000 - (Date.now() - start)
+    if (timeout <= 0) throw new RepairError('TIMEOUT', 'Healing time budget exhausted')
     stage = 'INVALID_RESPONSE'
     trace.log('agent.start', { model: metrics.model, agentMode: metrics.agentMode })
     const begin = Date.now()
     let result
     try {
-      result = await runWorkflow(
-        metrics.agentMode,
+      result = await runPi(
+        directory,
         {
           failures,
           diff: repo.diff(),
@@ -251,7 +271,9 @@ async function heal(report, repo) {
           previousRepair: completed ? repo.lastRepair() : undefined,
         },
         metrics,
-        run
+        timeout,
+        trace,
+        extension
       )
     } finally {
       metrics.agentMs = Date.now() - begin

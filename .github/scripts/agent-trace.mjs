@@ -77,8 +77,7 @@ export function createTrace(metrics) {
       }
       if (e.type === 'tool_execution_start') {
         const path = e.args?.path
-        const tool = ['read', 'edit', 'ls'].includes(e.toolName) ? e.toolName : 'other'
-        if (tool === 'edit') metrics.edited = true
+        const tool = ['read', 'edit', 'ls', 'subagent'].includes(e.toolName) ? e.toolName : 'other'
         const safe =
           typeof path === 'string' &&
           path.length <= 240 &&

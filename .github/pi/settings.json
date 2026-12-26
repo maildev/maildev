@@ -1,0 +1,10 @@
+{
+  "defaultProvider": "saia",
+  "defaultModel": "qwen3-coder-next",
+  "defaultThinkingLevel": "off",
+  "defaultProjectTrust": "never",
+  "defaultTools": [],
+  "extensions": ["-builtin:mcp", "-builtin:codemode", "-builtin:tool-search", "-builtin:llama.cpp"],
+  "retry": { "enabled": false, "provider": { "timeoutMs": 60000, "maxRetries": 0 } },
+  "compaction": { "enabled": false }
+}

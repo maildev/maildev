@@ -78,7 +78,7 @@ module.exports = async function report({ github, context, status, core }) {
       const { data: file } = await github.rest.repos.getContent({
         ...repo,
         ref: pr.base.sha,
-        path: '.github/agents/healing.json',
+        path: '.github/healing.json',
       })
       const baseConfig = JSON.parse(Buffer.from(file.content, 'base64').toString('utf8'))
       maxAttempts(baseConfig)

@@ -17,7 +17,7 @@ Additionally we defined a folder structure. GitHub Workflows already have a pref
 
 ## Automatic repairs
 
-The [healing configuration](.github/agents/healing.json) on the PR base commit
+The [healing configuration](.github/healing.json) on the PR base commit
 controls the workflow. Store the SAIA key as the `LLM_API_KEY` secret in the
 `ci-healer` environment. When `enabled` is true, the workflow automatically
 commits policy-compliant patches to the PR branch. Set `enabled` to `false` to disable healing.
@@ -30,10 +30,23 @@ the next CI run on the repair commit can mark the PR as self-healed.
 `maxAttempts` limits consecutive repair commits per developer push (1–6,
 default 1). With 2, a failed first repair can trigger one more attempt with
 the new CI logs and the previous repair diff. A regular developer commit
-resets the counter. Each attempt can start one Pi session with up to six
-model calls. No changes, escalation or a provider error stops the chain
+resets the counter. Each attempt shares six model calls across all Pi sessions.
+No changes, escalation or a provider error stops the chain
 without a new commit. Manually rerunning an unchanged revision does not
 advance the commit counter.
+
+Set `agentMode` in [healing.json](.github/healing.json) to `single` (default)
+or `multi`. Only the multi-agent healer loads the official subagent extension
+from the verified Pi release. It can repair directly or delegate diagnoses.
+Specialists have read-only access and cannot delegate. The healer receives
+their names and descriptions and supplies the evidence for each task.
+
+Choose the model and thinking level in [settings.json](.github/pi/settings.json).
+The [provider catalog](.github/pi/models.json) defines available models.
+Edit [SYSTEM.md](.github/pi/SYSTEM.md) for the healer. Add specialists as
+Markdown files in [.github/pi/agents](.github/pi/agents) with unique `name`,
+`description` and `tools: read, ls` in YAML frontmatter. Omit `model` to
+inherit the healer's selection. Only trusted base-branch definitions are loaded.
 
 With `autoFix` enabled, the first attempt installs project dependencies only
 for lint or formatting failures. ESLint and Prettier may produce the entire

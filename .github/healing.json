@@ -1,0 +1,6 @@
+{
+  "enabled": true,
+  "agentMode": "single",
+  "maxAttempts": 1,
+  "autoFix": true
+}

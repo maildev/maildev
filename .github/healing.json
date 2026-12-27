@@ -1,6 +1,6 @@
 {
   "enabled": true,
-  "agentMode": "single",
+  "agentMode": "multi",
   "maxAttempts": 1,
   "maxModelCalls": 12,
   "autoFix": true

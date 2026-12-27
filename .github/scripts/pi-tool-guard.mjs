@@ -11,6 +11,10 @@ export default function guard(pi, specialists) {
   // Leave the last two requests for the healer to edit and report.
   const limit = Number(process.env.CI_TURNS) - (child ? 2 : 0)
   let slot = 0
+  // Require a tool call in the healer's first request, after the reminder and after a blocked edit.
+  let act = !child
+  let advised = false
+  let consulted = false
   // Atomic claims share the attempt limit across parallel Pi processes.
   pi.on('turn_start', (_, ctx) => {
     if (ctx.model?.provider + '/' + ctx.model?.id !== process.env.CI_MODEL) {
@@ -44,8 +48,7 @@ export default function guard(pi, specialists) {
     // Small models sometimes describe a repair without making it. Remind the healer once.
     let answer
     let settled = false
-    // It can also answer from the diff alone. Require a tool call first, and after the reminder.
-    let act = true
+    // It can also answer from the diff alone, so its first request needs a tool call.
     pi.on('before_provider_request', ({ payload }) => {
       if (!act) return
       act = false
@@ -54,8 +57,13 @@ export default function guard(pi, specialists) {
     pi.on('message_end', ({ message }) => {
       if (message.role === 'assistant') answer = message
     })
-    pi.on('tool_result', ({ toolName, isError }) => {
+    pi.on('tool_result', ({ toolName, isError, details }) => {
       if (toolName === 'edit' && !isError) settled = true
+      if (toolName === 'subagent' && !isError && details?.results?.length) advised = true
+    })
+    // An edit in the same response as the consultation cannot have considered the diagnosis.
+    pi.on('turn_start', () => {
+      consulted = advised
     })
     pi.on('agent_before_settle', ({ entries }) => {
       const text = answer?.content.map((part) => part.text ?? '').join('')
@@ -96,6 +104,14 @@ export default function guard(pi, specialists) {
     const file = ['read', 'grep'].includes(toolName) && policy.readable(path)
     const edit = toolName === 'edit' && !child && policy.eligible(path) && editable.has(path)
     if (!list && !file && !edit) return blocked
+    if (edit && multi && !consulted) {
+      // The healer can correct this. The controller still rejects a repair without a diagnosis.
+      act = true
+      const reason =
+        'Not applied. Consult at least one specialist with the subagent tool, wait for the ' +
+        'diagnosis, then edit.'
+      return { block: true, reason }
+    }
     try {
       policy.safePath(process.cwd(), path, list)
     } catch {

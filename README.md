@@ -48,6 +48,10 @@ editing, weighs the advice itself and owns the patch. Specialists have read-only
 access and cannot delegate. Each receives the healer's question plus failure
 excerpts, the PR diff and any automatic fixes.
 
+The CI report extracts the output of the failed Turbo tasks, so passing packages
+cannot push the actual error out of the excerpt. If the healer reports a repair
+without editing a file, it is reminded once within the same call budget.
+
 The workflow does not pick specialists. It only checks the outcome: a repair
 without a prior diagnosis ends as `MISSING_DIAGNOSIS`, and a failed, empty or
 uncertain consultation ends as `SPECIALIST_FAILED`. Both need a human. There is no

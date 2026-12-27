@@ -1,4 +1,4 @@
-const { escapeHtml, readLog, formatLog } = require('./format-ci-logs.cjs')
+const { escapeHtml, readLog, failedOutput, formatLog } = require('./format-ci-logs.cjs')
 const { env } = require('node:process')
 const { writeFileSync } = require('node:fs')
 const { decide, repairHistory, maxAttempts } = require('./repair-policy.cjs')
@@ -31,7 +31,8 @@ function render(steps, status, sha, url) {
     const durationMs = outputs.durationMs ? Number(outputs.durationMs) : null
     const elapsed = durationMs == null ? '—' : (durationMs / 1000).toFixed(1) + 's'
     const failed = outcome === 'failure'
-    const log = outcome === 'skipped' ? '' : readLog(outputs.log)
+    const raw = outcome === 'skipped' ? '' : readLog(outputs.log)
+    const log = failed ? failedOutput(raw) : raw
     checks.push({
       id,
       name,

@@ -10,8 +10,9 @@ diff shows the original PR. automaticDiff, when present, shows separate lint
 and formatting changes already applied on top. Diffs may be truncated.
 Read current files before editing. On a retry, previousRepair shows
 the last repair commit and failures contains the new CI failures. Correct the
-remaining regression without repeating the failed fix. Use the edit tool to
-make the change before reporting it. CI checks the resulting commit.
+remaining regression without repeating the failed fix. Describing a change does
+not apply it. Call the edit tool first and report only what it changed. CI checks
+the resulting commit.
 
 Repair only regressions linked to the PR by evidence. Preserve behavior, type safety,
 validation and tests. Never hide diagnostics or weaken checks. Keep the patch

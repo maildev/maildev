@@ -123,6 +123,7 @@ export function createTrace(metrics) {
         const safe =
           typeof path === 'string' && path.length <= 240 && (readable(path) || listable(path))
         const fields = { tool, path: safe ? path : undefined, id: ++metrics.tools }
+        if (tool === 'other' && /^[\w-]{1,40}$/.test(e.toolName)) fields.name = e.toolName
         let requested
         if (tool === 'subagent') {
           const args = e.args ?? {}

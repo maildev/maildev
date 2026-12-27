@@ -44,6 +44,13 @@ export default function guard(pi, specialists) {
     // Small models sometimes describe a repair without making it. Remind the healer once.
     let answer
     let settled = false
+    // It can also answer from the diff alone. Require a tool call first, and after the reminder.
+    let act = true
+    pi.on('before_provider_request', ({ payload }) => {
+      if (!act) return
+      act = false
+      return { ...payload, tool_choice: 'required' }
+    })
     pi.on('message_end', ({ message }) => {
       if (message.role === 'assistant') answer = message
     })
@@ -54,7 +61,7 @@ export default function guard(pi, specialists) {
       const text = answer?.content.map((part) => part.text ?? '').join('')
       if (settled || slot >= limit || answer?.stopReason !== 'stop' || text.includes('"escalate"'))
         return
-      settled = true
+      settled = act = true
       const content =
         'You have not edited any file, so nothing was repaired. Follow your instructions and make ' +
         'the change with the edit tool, then return the JSON. If automaticDiff already fixes every ' +

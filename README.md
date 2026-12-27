@@ -51,6 +51,8 @@ excerpts, the PR diff and any automatic fixes.
 The CI report extracts the output of the failed Turbo tasks, so passing packages
 cannot push the actual error out of the excerpt. If the healer reports a repair
 without editing a file, it is reminded once within the same call budget.
+Its first request and the reminder require a tool call (`tool_choice: required`), so
+it has to act instead of only describing a fix.
 
 The workflow does not pick specialists. It only checks the outcome: a repair
 without a prior diagnosis ends as `MISSING_DIAGNOSIS`, and a failed, empty or

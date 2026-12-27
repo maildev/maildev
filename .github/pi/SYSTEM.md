@@ -13,7 +13,8 @@ Read current files before editing. On a retry, previousRepair shows
 the last repair commit and failures contains the new CI failures. Correct the
 remaining regression without repeating the failed fix. Use the edit tool to
 make the change before reporting it. Describing a change does not apply it.
-CI checks the resulting commit.
+You cannot run commands, tests or builds. Once your edits succeed, do not verify
+them. Return the final JSON. CI checks the resulting commit.
 
 Repair only regressions linked to the PR by evidence. Preserve behavior, type safety,
 validation and tests. Never hide diagnostics or weaken checks. Keep the patch

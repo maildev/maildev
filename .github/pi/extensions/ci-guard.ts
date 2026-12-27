@@ -100,6 +100,7 @@ export default function ciGuard(pi: ExtensionAPI) {
         'Wait for diagnoses before editing. Check their evidence yourself. You own the patch and may reject their recommendations.',
         'Escalate if a consultation fails or is uncertain. You can always escalate without editing.',
         'All calls share the supplied budget. The last two calls are reserved for your edit and final response.',
+        'Specialists are not tools. Pass one of these names as agent to subagent:',
         ...Array.from(specialists, ([name, description]) => name + ': ' + description),
       ].join('\n'),
     }

@@ -48,8 +48,12 @@ export default function guard(pi, specialists) {
     // Small models sometimes describe a repair without making it. Remind the healer once.
     let answer
     let settled = false
+    let edited = false
+    let unknown = 0
     // It can also answer from the diff alone, so its first request needs a tool call.
+    // After an edit, stop it from calling tools it does not have or using up its last request.
     pi.on('before_provider_request', ({ payload }) => {
+      if (edited && (unknown > 1 || slot === limit)) return { ...payload, tool_choice: 'none' }
       if (!act) return
       act = false
       return { ...payload, tool_choice: 'required' }
@@ -58,8 +62,11 @@ export default function guard(pi, specialists) {
       if (message.role === 'assistant') answer = message
     })
     pi.on('tool_result', ({ toolName, isError, details }) => {
-      if (toolName === 'edit' && !isError) settled = true
+      if (toolName === 'edit' && !isError) settled = edited = true
       if (toolName === 'subagent' && !isError && details?.results?.length) advised = true
+    })
+    pi.on('tool_execution_end', ({ toolName }) => {
+      if (edited && !pi.getActiveTools().includes(toolName)) unknown++
     })
     // An edit in the same response as the consultation cannot have considered the diagnosis.
     pi.on('turn_start', () => {

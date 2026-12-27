@@ -216,7 +216,7 @@ function healingReport(r, context) {
     if (e.event === 'tool.end')
       activity.push([
         attempt,
-        [e.tool, e.specialists?.join(', '), e.path].filter(Boolean).join(' '),
+        [e.tool, e.name, e.specialists?.join(', '), e.path].filter(Boolean).join(' '),
         e.status,
         duration(e.durationMs),
       ])

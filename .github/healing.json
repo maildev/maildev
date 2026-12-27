@@ -2,5 +2,6 @@
   "enabled": true,
   "agentMode": "single",
   "maxAttempts": 1,
+  "maxModelCalls": 12,
   "autoFix": true
 }

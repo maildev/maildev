@@ -20,7 +20,6 @@ import { fileURLToPath } from 'node:url'
 import { source, decide, repairHistory, maxAttempts } from './repair-policy.cjs'
 import { sanitize } from './format-ci-logs.cjs'
 
-const maxCalls = 6
 const env = process.env
 // Keep the model key out of Git and project subprocesses. Only Pi receives it.
 const apiKey = env.LLM_API_KEY
@@ -54,6 +53,7 @@ function configure(directory, metrics) {
   const url = new URL(provider.baseUrl)
   if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash)
     throw new ConfigurationError('Invalid model endpoint')
+  metrics.provider = defaultProvider
   metrics.model = defaultModel
   metrics.thinking =
     model.compat?.supportsReasoningEffort === false ? 'model-managed' : defaultThinkingLevel
@@ -74,6 +74,11 @@ async function runPi(directory, input, metrics, timeout, trace, extension) {
   // Project-local Pi settings must never override the trusted agent configuration.
   if (lstatSync(join(checkout, '.pi'), { throwIfNoEntry: false }))
     throw new RepairError('POLICY_REJECTED', 'Project Pi settings forbidden')
+  if (extension) {
+    // Send evidence as data to each child, outside its system prompt and command line.
+    const failures = input.failures.map(({ id, log }) => ({ id, log: log?.slice(-2000) }))
+    writeFileSync(join(directory, 'evidence.json'), JSON.stringify({ ...input, failures }))
+  }
   const flags = [
     '--agent-dir',
     directory,
@@ -106,7 +111,8 @@ async function runPi(directory, input, metrics, timeout, trace, extension) {
         PATH: env.PATH,
         LLM_API_KEY: apiKey,
         CI_EDITABLE: JSON.stringify(input.editable ?? []),
-        CI_TURNS: String(maxCalls),
+        CI_TURNS: String(metrics.maxModelCalls),
+        CI_MODEL: metrics.provider + '/' + metrics.model,
         PI_OFFLINE: '1',
         CI_CONTROLLER_PID: String(process.pid),
         CI_AGENT_MODE: metrics.agentMode,
@@ -129,7 +135,7 @@ async function runPi(directory, input, metrics, timeout, trace, extension) {
   }
   const timer = setTimeout(() => stopGroup(), timeout)
   child.stdin.on('error', () => {}) // A failed launch can close stdin before the write.
-  child.stdin.end(JSON.stringify({ ...input, turns: maxCalls }))
+  child.stdin.end(JSON.stringify({ ...input, turns: metrics.maxModelCalls }))
   let bytes = 0
   child.stdout.on('data', (chunk) => {
     bytes += chunk.length
@@ -144,7 +150,16 @@ async function runPi(directory, input, metrics, timeout, trace, extension) {
       throw new RepairError('INVALID_RESPONSE', 'Pi output limit exceeded')
     if (child.signalCode) throw new RepairError('TIMEOUT', 'Pi session timed out')
     if (status === -1) throw new RepairError('AGENT_ERROR', 'Pi failed to start')
-    for (const file of readdirSync(directory).filter((name) => /^usage-\d+$/.test(name))) {
+    const result = session.result()
+    if (status !== 0) throw new RepairError('AGENT_ERROR', 'Pi exited unsuccessfully')
+    return result
+  } finally {
+    clearTimeout(timer)
+    stopGroup()
+    await exit
+    // Include completed child calls even when a failed consultation stopped the session.
+    const files = readdirSync(directory)
+    for (const file of files.filter((name) => /^usage-\d+$/.test(name))) {
       const usage = readJSON(join(directory, file))
       metrics.calls++
       metrics.tokens += usage.tokens
@@ -153,17 +168,9 @@ async function runPi(directory, input, metrics, timeout, trace, extension) {
     }
     // Pi emits an aborted assistant message even when the guard prevented the request.
     const exhausted = existsSync(join(directory, 'exhausted'))
-    if (exhausted)
-      metrics.calls = readdirSync(directory).filter((name) => /^turn-\d+$/.test(name)).length
-    if (exhausted || metrics.calls > maxCalls)
-      throw new RepairError('BUDGET_EXHAUSTED', 'Model call limit exceeded')
-    const result = session.result()
-    if (status !== 0) throw new RepairError('AGENT_ERROR', 'Pi exited unsuccessfully')
-    return result
-  } finally {
-    clearTimeout(timer)
-    stopGroup()
-    await exit
+    if (exhausted) metrics.calls = files.filter((name) => /^turn-\d+$/.test(name)).length
+    if (exhausted || metrics.calls > metrics.maxModelCalls)
+      throw new RepairError('BUDGET_EXHAUSTED', 'Shared model call budget exhausted')
   }
 }
 
@@ -186,6 +193,7 @@ async function heal(report, repo) {
   const metrics = {
     agentMode: healing.agentMode === undefined ? 'single' : healing.agentMode,
     maxAttempts: maxAttempts(healing),
+    maxModelCalls: healing.maxModelCalls === undefined ? 12 : healing.maxModelCalls,
     autoFix: healing.autoFix ?? true,
     tokens: 0,
     tools: 0,
@@ -210,6 +218,8 @@ async function heal(report, repo) {
   if (decide(report, completed, healing) !== 'heal') return finish('skip', 'Ineligible run')
   if (!['single', 'multi'].includes(metrics.agentMode))
     return finish('needs-human', 'Expected single or multi agentMode')
+  if (!Number.isSafeInteger(metrics.maxModelCalls) || metrics.maxModelCalls < 1)
+    return finish('needs-human', 'Expected a positive safe integer for maxModelCalls')
   if (typeof metrics.autoFix !== 'boolean') return finish('needs-human', 'Expected boolean autoFix')
   if (!repo.files.length || repo.files.length > 5)
     return finish(
@@ -266,6 +276,7 @@ async function heal(report, repo) {
         {
           failures,
           diff: repo.diff(),
+          automaticDiff: repo.automaticDiff() || undefined,
           editable: repo.files,
           attempt: metrics.attempt,
           previousRepair: completed ? repo.lastRepair() : undefined,

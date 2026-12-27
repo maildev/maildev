@@ -94,7 +94,7 @@ export default function ciGuard(pi: ExtensionAPI) {
     return {
       systemPrompt: [
         event.systemPrompt,
-        'In multi mode, consult at least one specialist via subagent (user scope) before editing.',
+        'This run uses multi mode. Before your first edit, consult at least one specialist with the subagent tool (user scope), even if the cause looks obvious. Edits without a prior diagnosis are blocked.',
         'Choose by likely root cause. Group cascading symptoms. Use further specialists for distinct questions, in parallel when independent.',
         'Ask a neutral, specific question with the relevant check and paths. Each specialist also receives failure excerpts, editable paths and diffs.',
         'Wait for diagnoses before editing. Check their evidence yourself. You own the patch and may reject their recommendations.',

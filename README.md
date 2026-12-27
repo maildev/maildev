@@ -59,6 +59,9 @@ without a prior diagnosis ends as `MISSING_DIAGNOSIS`, and a failed, empty or
 uncertain consultation ends as `SPECIALIST_FAILED`. Both need a human. There is no
 fallback to a single-agent repair.
 
+If the healer tries to edit before it has a diagnosis, the edit is blocked and it is
+asked to consult a specialist first. It still chooses which one.
+
 Choose the model and thinking level in [settings.json](.github/pi/settings.json).
 The [provider catalog](.github/pi/models.json) defines available models.
 Edit [SYSTEM.md](.github/pi/SYSTEM.md) for the healer. Add specialists as

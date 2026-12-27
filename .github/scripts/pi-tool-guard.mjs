@@ -26,8 +26,9 @@ export default function guard(pi, specialists) {
   // Leave the last two requests for the healer to edit and report.
   const limit = Number(process.env.CI_TURNS) - (child ? 2 : 0)
   let slot = 0
-  // Require a tool call in the healer's first request, after the reminder and after a blocked edit.
+  // Require a tool call in the healer's first request and after the reminder.
   let act = !child
+  let consult = false
   let advised = false
   let consulted = false
   // Atomic claims share the attempt limit across parallel Pi processes.
@@ -69,6 +70,12 @@ export default function guard(pi, specialists) {
     // After an edit it can get stuck repeating failed calls. Ask for the report without that history.
     pi.on('before_provider_request', ({ payload }) => {
       if (edited && (failures > 1 || slot === limit)) return report(payload)
+      if (consult && !consulted) {
+        // Offer only the specialists, or it can repeat the blocked edit until the budget is gone.
+        act = consult = false
+        const tools = payload.tools.filter((tool) => tool.function.name === 'subagent')
+        return { ...payload, tools, tool_choice: 'required' }
+      }
       if (!act) return
       act = false
       return { ...payload, tool_choice: 'required' }
@@ -114,17 +121,16 @@ export default function guard(pi, specialists) {
   }
   pi.on('tool_call', ({ toolName, input }) => {
     if (toolName === 'subagent') {
+      if (!multi) return { block: true, reason: 'Specialists are not available.' }
       const tasks = [...(input.tasks ?? []), ...(input.chain ?? [])]
       if (input.agent) tasks.push(input)
-      if (
-        !multi ||
-        (input.agentScope ?? 'user') !== 'user' ||
-        input.cwd !== undefined ||
-        !tasks.length ||
-        tasks.some((t) => t.cwd !== undefined || !specialists.has(t.agent) || !t.task?.trim())
-      )
-        return { block: true, reason: 'Only trusted agents in the current checkout are allowed.' }
-      return
+      // Models fill in these optional fields. Always use the trusted agents and this checkout.
+      input.agentScope = 'user'
+      for (const task of [input, ...tasks]) delete task.cwd
+      if (tasks.length && tasks.every((t) => specialists.has(t.agent) && t.task?.trim())) return
+      consult = true
+      const names = Array.from(specialists.keys()).join(', ')
+      return { block: true, reason: 'Set task to a question and agent to one of: ' + names }
     }
     const path = input.path ?? '.'
     const blocked = { block: true, reason: 'Use relative source paths and edit only listed files.' }
@@ -135,7 +141,7 @@ export default function guard(pi, specialists) {
     if (!list && !file && !edit) return blocked
     if (edit && multi && !consulted) {
       // The healer can correct this. The controller still rejects a repair without a diagnosis.
-      act = true
+      consult = true
       const reason =
         'Not applied. Consult at least one specialist with the subagent tool, wait for the ' +
         'diagnosis, then edit.'

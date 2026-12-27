@@ -59,8 +59,8 @@ without a prior diagnosis ends as `MISSING_DIAGNOSIS`, and a failed, empty or
 uncertain consultation ends as `SPECIALIST_FAILED`. Both need a human. There is no
 fallback to a single-agent repair.
 
-If the healer tries to edit before it has a diagnosis, the edit is blocked and it is
-asked to consult a specialist first. It still chooses which one.
+If the healer tries to edit before it has a diagnosis, the edit is blocked and its next
+request offers only the specialists. It still chooses which one.
 
 Small models can get stuck after a successful edit and repeat calls that fail. After
 two failed calls, or on its last available call, the healer is asked for its report in

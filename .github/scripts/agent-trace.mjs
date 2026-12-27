@@ -48,8 +48,7 @@ function diagnosed(result, name, metrics) {
   )
     return false
   try {
-    // Small models often wrap the requested JSON in a Markdown fence.
-    const data = JSON.parse(messageText(last).replace(/^\s*```(?:json)?\s*|\s*```\s*$/g, ''))
+    const data = messageJSON(last)
     return (
       data.status === 'diagnosed' &&
       ['rootCause', 'evidence', 'recommendation'].every(
@@ -66,6 +65,11 @@ function messageText(message) {
     .filter((c) => c.type === 'text')
     .map((c) => c.text)
     .join('')
+}
+
+// Small models often wrap the requested JSON in a Markdown fence.
+function messageJSON(message) {
+  return JSON.parse(messageText(message).replace(/^\s*```(?:json)?\s*|\s*```\s*$/g, ''))
 }
 
 export function createTrace(metrics) {
@@ -182,7 +186,7 @@ export function createTrace(metrics) {
           toolFailed ? 'TOOL_ERROR' : 'INVALID_RESPONSE',
           'Incomplete model response'
         )
-      const answer = JSON.parse(messageText(last))
+      const answer = messageJSON(last)
       if (multi && !answer.escalate && diagnosisTurn === undefined)
         throw new RepairError(
           'MISSING_DIAGNOSIS',

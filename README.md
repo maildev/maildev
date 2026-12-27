@@ -62,9 +62,10 @@ fallback to a single-agent repair.
 If the healer tries to edit before it has a diagnosis, the edit is blocked and it is
 asked to consult a specialist first. It still chooses which one.
 
-After a successful edit, the healer must report on its last available call, or sooner
-if it keeps calling tools it does not have. This keeps a finished repair from being
-lost. The trace names unknown tools.
+Small models can get stuck after a successful edit and repeat calls that fail. After
+two failed calls, or on its last available call, the healer is asked for its report in
+a clean conversation with only the evidence and its diff. This keeps a finished repair
+from being lost. The trace names unknown tools.
 
 Choose the model and thinking level in [settings.json](.github/pi/settings.json).
 The [provider catalog](.github/pi/models.json) defines available models.

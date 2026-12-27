@@ -73,7 +73,7 @@ module.exports = async function publish(args) {
   if (existsSync('input/agent-trace.json')) {
     result.events = JSON.parse(readFileSync('input/agent-trace.json', 'utf8')).events
   }
-  const healing = require('../agents/healing.json')
+  const healing = require('../healing.json')
   if (healing?.enabled !== true) return
   if (result.state === 'ready') {
     const completed = repairHistory('source', pr.head.sha).length

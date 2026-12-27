@@ -1,29 +1,76 @@
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import policy from './repair-policy.cjs'
 
-export default function guard(pi) {
+export default function guard(pi, specialists) {
   const editable = new Set(JSON.parse(process.env.CI_EDITABLE))
-  const limit = Number(process.env.CI_TURNS)
-  let calls = 0
+  const directory = process.env.CI_BUDGET
+  // Only the process launched directly by the trusted controller can edit or delegate.
+  const child = process.ppid !== Number(process.env.CI_CONTROLLER_PID)
+  const multi = !child && process.env.CI_AGENT_MODE === 'multi'
+  // Leave the last two requests for the healer to edit and report.
+  const limit = Number(process.env.CI_TURNS) - (child ? 2 : 0)
+  let slot = 0
+  // Atomic claims share the attempt limit across parallel Pi processes.
   pi.on('turn_start', (_, ctx) => {
-    if (++calls > limit) ctx.abort()
+    if (ctx.model?.provider + '/' + ctx.model?.id !== process.env.CI_MODEL) {
+      ctx.abort()
+      return
+    }
+    while (++slot <= limit) {
+      try {
+        mkdirSync(join(directory, 'turn-' + slot))
+        return
+      } catch (error) {
+        if (error.code !== 'EEXIST') throw error
+      }
+    }
+    writeFileSync(join(directory, 'exhausted'), '')
+    ctx.abort()
   })
+  if (child)
+    pi.on('message_end', ({ message }) => {
+      if (message.role !== 'assistant' || slot > limit) return
+      writeFileSync(
+        join(directory, 'usage-' + slot),
+        JSON.stringify({
+          role: 'specialist',
+          tokens: message.usage?.totalTokens ?? 0,
+          tools: message.content.filter((part) => part.type === 'toolCall').length,
+        })
+      )
+    })
   pi.on('tool_call', ({ toolName, input }) => {
+    if (toolName === 'subagent') {
+      const tasks = [...(input.tasks ?? []), ...(input.chain ?? [])]
+      if (input.agent) tasks.push(input)
+      if (
+        !multi ||
+        (input.agentScope ?? 'user') !== 'user' ||
+        input.cwd !== undefined ||
+        !tasks.length ||
+        tasks.some((t) => t.cwd !== undefined || !specialists.has(t.agent) || !t.task?.trim())
+      )
+        return { block: true, reason: 'Only trusted agents in the current checkout are allowed.' }
+      return
+    }
     const path = input.path ?? '.'
     const blocked = { block: true, reason: 'Use relative source paths and edit only listed files.' }
     if (typeof path !== 'string') return blocked
-    const list = toolName === 'ls'
-    if (list) {
-      if (!/^packages(?:\/[\w-]+(?:\/src(?:\/[\w-]+)*)?)?$/.test(path)) return blocked
-    } else if (
-      !policy.eligible(path) ||
-      !(toolName === 'read' || (toolName === 'edit' && editable.has(path)))
-    )
-      return blocked
+    const list = ['ls', 'grep'].includes(toolName) && policy.listable(path)
+    const file = ['read', 'grep'].includes(toolName) && policy.readable(path)
+    const edit = toolName === 'edit' && !child && policy.eligible(path) && editable.has(path)
+    if (!list && !file && !edit) return blocked
     try {
       policy.safePath(process.cwd(), path, list)
     } catch {
       return blocked
     }
   })
-  pi.on('session_start', () => pi.setActiveTools(['read', 'ls', 'edit']))
+  pi.on('session_start', () => {
+    const tools = ['read', 'ls', 'grep']
+    if (!child) tools.push('edit')
+    if (multi) tools.push('subagent')
+    pi.setActiveTools(tools)
+  })
 }

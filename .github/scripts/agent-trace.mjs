@@ -1,4 +1,4 @@
-import { eligible } from './repair-policy.cjs'
+import { readable, listable } from './repair-policy.cjs'
 
 export class RepairError extends Error {
   constructor(code, message, httpStatus) {
@@ -30,6 +30,44 @@ export function providerError(message) {
   )
 }
 
+// Pi's parallel and chain tools can return a successful process with unusable output.
+// Check each child's final message, never a summary written by the orchestrator.
+function diagnosed(result, name, metrics) {
+  const last = result?.messages?.at(-1)
+  if (
+    result?.agent !== name ||
+    result.agentSource !== 'user' ||
+    result.status !== 'completed' ||
+    result.exitCode !== 0 ||
+    result.stopReason !== 'stop' ||
+    result.model !== metrics.provider + '/' + metrics.model ||
+    last?.role !== 'assistant' ||
+    last.provider !== metrics.provider ||
+    last.model !== metrics.model ||
+    last.stopReason !== 'stop'
+  )
+    return false
+  try {
+    // Small models often wrap the requested JSON in a Markdown fence.
+    const data = JSON.parse(messageText(last).replace(/^\s*```(?:json)?\s*|\s*```\s*$/g, ''))
+    return (
+      data.status === 'diagnosed' &&
+      ['rootCause', 'evidence', 'recommendation'].every(
+        (key) => typeof data[key] === 'string' && data[key].trim()
+      )
+    )
+  } catch {
+    return false
+  }
+}
+
+function messageText(message) {
+  return message.content
+    .filter((c) => c.type === 'text')
+    .map((c) => c.text)
+    .join('')
+}
+
 export function createTrace(metrics) {
   const events = []
   const log = (event, fields = {}) => {
@@ -41,6 +79,8 @@ export function createTrace(metrics) {
   // Create a new listener per Pi process. Only allowlisted metadata leaves this function.
   function session() {
     const tools = new Map()
+    const multi = metrics.agentMode === 'multi'
+    let diagnosisTurn
     let started, last
     let toolFailed = false
     function accept(e) {
@@ -77,24 +117,59 @@ export function createTrace(metrics) {
       }
       if (e.type === 'tool_execution_start') {
         const path = e.args?.path
-        const tool = ['read', 'edit', 'ls'].includes(e.toolName) ? e.toolName : 'other'
+        const tool = ['read', 'edit', 'ls', 'grep', 'subagent'].includes(e.toolName)
+          ? e.toolName
+          : 'other'
         const safe =
-          typeof path === 'string' &&
-          path.length <= 240 &&
-          (eligible(path) || /^packages(?:\/[\w-]+(?:\/src(?:\/[\w-]+)*)?)?$/.test(path))
+          typeof path === 'string' && path.length <= 240 && (readable(path) || listable(path))
         const fields = { tool, path: safe ? path : undefined, id: ++metrics.tools }
-        tools.set(e.toolCallId, { started: now, fields })
+        let requested
+        if (tool === 'subagent') {
+          const args = e.args ?? {}
+          const tasks = args.tasks?.length ? args.tasks : args.chain?.length ? args.chain : [args]
+          requested = Array.isArray(tasks) ? tasks.map((t) => t?.agent) : []
+        }
+        tools.set(e.toolCallId, { started: now, fields, requested })
         log('tool.start', fields)
       }
       if (e.type === 'tool_execution_end') {
         const call = tools.get(e.toolCallId)
         tools.delete(e.toolCallId)
         if (e.isError) toolFailed = true
+        let specialists, failure
+        if (multi && (call?.requested || e.toolName === 'subagent')) {
+          const details = e.result?.details
+          const results = Array.isArray(details?.results) ? details.results : []
+          specialists = results
+            .filter((r) => r?.agentSource === 'user' && /^[\w-]{1,60}$/.test(r.agent))
+            .map((r) => r.agent)
+          if (
+            // A request rejected before any specialist started may be corrected by the healer.
+            results.length &&
+            (e.isError ||
+              details.isError ||
+              results.length !== call?.requested?.length ||
+              !results.every((r, i) => diagnosed(r, call.requested[i], metrics)))
+          )
+            failure = new RepairError(
+              'SPECIALIST_FAILED',
+              'A specialist did not return a usable diagnosis'
+            )
+          else if (results.length) diagnosisTurn ??= metrics.calls
+        }
+        // A sibling edit in the same model response cannot have considered the diagnosis.
+        if (multi && call?.fields.tool === 'edit' && !e.isError && !(diagnosisTurn < metrics.calls))
+          failure = new RepairError(
+            'MISSING_DIAGNOSIS',
+            'Multi-agent repair requires a prior diagnosis'
+          )
         log('tool.end', {
           ...call?.fields,
+          specialists,
           durationMs: call ? now - call.started : null,
-          status: e.isError ? 'TOOL_ERROR' : 'SUCCESS',
+          status: failure?.code ?? (e.isError ? 'TOOL_ERROR' : 'SUCCESS'),
         })
+        if (failure) throw failure
       }
     }
     function result() {
@@ -106,11 +181,13 @@ export function createTrace(metrics) {
           toolFailed ? 'TOOL_ERROR' : 'INVALID_RESPONSE',
           'Incomplete model response'
         )
-      const text = last.content
-        .filter((c) => c.type === 'text')
-        .map((c) => c.text)
-        .join('')
-      return JSON.parse(text)
+      const answer = JSON.parse(messageText(last))
+      if (multi && !answer.escalate && diagnosisTurn === undefined)
+        throw new RepairError(
+          'MISSING_DIAGNOSIS',
+          'Multi-agent repair requires a specialist diagnosis'
+        )
+      return answer
     }
     return { accept, result }
   }

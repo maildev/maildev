@@ -78,7 +78,7 @@ module.exports = async function report({ github, context, status, core }) {
       const { data: file } = await github.rest.repos.getContent({
         ...repo,
         ref: pr.base.sha,
-        path: '.github/agents/healing.json',
+        path: '.github/healing.json',
       })
       const baseConfig = JSON.parse(Buffer.from(file.content, 'base64').toString('utf8'))
       maxAttempts(baseConfig)
@@ -215,7 +215,7 @@ function healingReport(r, context) {
     if (e.event === 'tool.end')
       activity.push([
         attempt,
-        [e.tool, e.path].filter(Boolean).join(' '),
+        [e.tool, e.specialists?.join(', '), e.path].filter(Boolean).join(' '),
         e.status,
         duration(e.durationMs),
       ])
@@ -236,7 +236,7 @@ function healingReport(r, context) {
         [
           duration(r.durationMs),
           r.attempt + '/' + r.maxAttempts,
-          count(r.calls),
+          r.maxModelCalls ? count(r.calls) + '/' + count(r.maxModelCalls) : count(r.calls),
           count(r.tools),
           count(r.tokens),
         ],
@@ -244,6 +244,7 @@ function healingReport(r, context) {
     ),
     `Agent **${duration(r.agentMs)}**`,
     [
+      r.agentMode && 'Agent mode ' + literal(r.agentMode),
       r.model && 'Model ' + literal(r.model),
       r.thinking && 'Thinking ' + literal(r.thinking),
       'Auto-fix ' + (r.autoFix ? 'on' : 'off'),

@@ -76,8 +76,7 @@ async function runPi(directory, input, metrics, timeout, trace, extension) {
     throw new RepairError('POLICY_REJECTED', 'Project Pi settings forbidden')
   if (extension) {
     // Send evidence as data to each child, outside its system prompt and command line.
-    const failures = input.failures.map(({ id, log }) => ({ id, log: log?.slice(-2000) }))
-    writeFileSync(join(directory, 'evidence.json'), JSON.stringify({ ...input, failures }))
+    writeFileSync(join(directory, 'evidence.json'), JSON.stringify(input))
   }
   const flags = [
     '--agent-dir',

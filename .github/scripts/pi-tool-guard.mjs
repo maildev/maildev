@@ -40,6 +40,34 @@ export default function guard(pi, specialists) {
         })
       )
     })
+  else {
+    // Small models sometimes describe a repair without making it. Remind the healer once.
+    let answer
+    let settled = false
+    pi.on('message_end', ({ message }) => {
+      if (message.role === 'assistant') answer = message
+    })
+    pi.on('tool_result', ({ toolName, isError }) => {
+      if (toolName === 'edit' && !isError) settled = true
+    })
+    pi.on('agent_before_settle', ({ entries }) => {
+      const text = answer?.content.map((part) => part.text ?? '').join('')
+      if (settled || slot >= limit || answer?.stopReason !== 'stop' || text.includes('"escalate"'))
+        return
+      settled = true
+      const content =
+        'You have not edited any file, so nothing was repaired. Follow your instructions and make ' +
+        'the change with the edit tool, then return the JSON. If automaticDiff already fixes every ' +
+        'failure, return the JSON again. If no safe repair exists, return {"escalate":"short reason"}.'
+      const reminder = {
+        type: 'custom_message',
+        customType: 'ci-reminder',
+        content,
+        display: false,
+      }
+      return { entries: [...entries, reminder], continue: true }
+    })
+  }
   pi.on('tool_call', ({ toolName, input }) => {
     if (toolName === 'subagent') {
       const tasks = [...(input.tasks ?? []), ...(input.chain ?? [])]

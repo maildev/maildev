@@ -33,6 +33,24 @@ function readLog(name) {
   return 'No log captured. See the linked run.'
 }
 
+// Turbo interleaves other packages' output with the failed task. Its summary names the
+// failed tasks, so keep only their blocks. Other logs are returned unchanged.
+function failedOutput(log, limit = 6000) {
+  const summary = [...log.matchAll(/^Failed:\s+(.+)$/gm)].at(-1)?.[1] ?? ''
+  const tasks = summary.split(',').map((task) => task.trim().replace('#', ':'))
+  const blocks = new Map()
+  let block
+  for (const line of log.split('\n')) {
+    const task = line.replace('::group::', '').trim()
+    if (task && tasks.includes(task)) blocks.set(task, (block = []))
+    else if (/^::(?:group|endgroup|error)::/.test(line)) block = undefined
+    block?.push(line)
+  }
+  if (!blocks.size) return log
+  const share = Math.floor(limit / blocks.size) - 1
+  return Array.from(blocks.values(), (lines) => lines.join('\n').trim().slice(-share)).join('\n')
+}
+
 function formatLog(log, failed) {
   const text = escapeHtml(log).replaceAll('\n', '&#10;')
   const limit = failed ? 8000 : 1000
@@ -41,4 +59,4 @@ function formatLog(log, failed) {
   return prefix + text.slice(prefix.length - limit)
 }
 
-module.exports = { escapeHtml, readLog, formatLog, sanitize }
+module.exports = { escapeHtml, readLog, failedOutput, formatLog, sanitize }

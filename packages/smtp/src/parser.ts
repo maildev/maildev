@@ -4,6 +4,7 @@
  * Promise-based wrapper around mailparser for parsing email content.
  */
 
+import libmime from 'libmime'
 import { simpleParser } from 'mailparser'
 import type { ParsedMail, Attachment as MailparserAttachment, AddressObject, EmailAddress } from 'mailparser'
 import { createReadStream } from 'node:fs'
@@ -57,7 +58,7 @@ function transformParsedMail(parsed: ParsedMail): ParsedEmail {
     date: parsed.date,
     html: parsed.html || undefined,
     text: parsed.text,
-    headers: transformHeaders(parsed.headers),
+    headers: transformHeaders(parsed),
     messageId: parsed.messageId,
     inReplyTo: parsed.inReplyTo,
     priority: priority === 'high' || priority === 'normal' || priority === 'low' ? priority : undefined,
@@ -66,16 +67,18 @@ function transformParsedMail(parsed: ParsedMail): ParsedEmail {
 }
 
 /**
- * Transform headers map, filtering out non-string values
+ * Transform headers to strings.
+ *
+ * Mailparser returns addresses, dates, Content-Type, DKIM-Signature and List-* as
+ * objects, so the values of those headers are read from the raw header lines.
  */
-function transformHeaders(headers: ParsedMail['headers']): Map<string, string | string[]> | undefined {
+function transformHeaders({ headers, headerLines }: ParsedMail): Map<string, string | string[]> | undefined {
   if (!headers) {
     return undefined
   }
 
   const result = new Map<string, string | string[]>()
   headers.forEach((value, key) => {
-    // Only keep string values, skip Date and other types
     if (typeof value === 'string') {
       result.set(key, value)
     } else if (Array.isArray(value)) {
@@ -86,7 +89,36 @@ function transformHeaders(headers: ParsedMail['headers']): Map<string, string | 
       }
     }
   })
+
+  const rawValues = new Map<string, string[]>()
+  for (const { key, line } of headerLines) {
+    if (!key || result.has(key)) {
+      continue
+    }
+    const values = rawValues.get(key)
+    if (values) {
+      values.push(readHeaderLine(line))
+    } else {
+      rawValues.set(key, [readHeaderLine(line)])
+    }
+  }
+  rawValues.forEach((values, key) => {
+    result.set(key, values.length === 1 ? values[0]! : values)
+  })
   return result
+}
+
+/**
+ * Read the value of a raw header line, unfolded and with its encoded words decoded
+ */
+function readHeaderLine(line: string): string {
+  // Mailparser keeps the bytes of the line as a binary string
+  const value = Buffer.from(libmime.decodeHeader(line).value, 'binary').toString()
+  try {
+    return libmime.decodeWords(value)
+  } catch {
+    return value
+  }
 }
 
 /**

@@ -65,7 +65,7 @@ function generateJsConfig(config: Record<string, unknown>): string {
 
   return `/**
  * MailDev Configuration
- * https://maildev.github.io/maildev/
+ * https://maildev.danfarrelly.com/
  */
 export default {
 ${entries}

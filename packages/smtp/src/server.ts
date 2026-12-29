@@ -72,6 +72,7 @@ export class SMTPServer extends EventEmitter {
   private options: SMTPServerOptions
   private logger: Logger
   private relayClient: RelayClient | null = null
+  private readonly counters = { received: 0, relayed: 0, relayFailures: 0 }
   private unsubscribeEvict: () => void
 
   constructor(options: SMTPServerOptions) {
@@ -375,6 +376,11 @@ export class SMTPServer extends EventEmitter {
     }
   }
 
+  /** Snapshot of this SMTP server's lifetime totals, independent of mailbox retention. */
+  getCounters(): { received: number; relayed: number; relayFailures: number } {
+    return { ...this.counters }
+  }
+
   /**
    * Relay an email to the configured outgoing server
    */
@@ -391,12 +397,15 @@ export class SMTPServer extends EventEmitter {
     const result = await this.relayClient.relay(email, rawStream, isAutoRelay)
 
     if (!result.success) {
+      // An auto-relay rule may have excluded every recipient without a delivery attempt.
       if (result.error) {
+        this.counters.relayFailures++
         throw result.error
       }
       return
     }
 
+    this.counters.relayed++
     // Record the successful relay on the stored email so the API and UI can
     // tell whether (and where) a message was delivered.
     email.relayedAt = new Date()
@@ -802,6 +811,7 @@ export class SMTPServer extends EventEmitter {
     }
 
     if (!isRestored) {
+      this.counters.received++
       this.emit('new', email)
     }
 

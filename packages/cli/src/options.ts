@@ -152,6 +152,10 @@ export function configureOptions(program: Command): void {
 
     // === v3 New Options ===
     .option(
+      '--metrics',
+      'Serve Prometheus metrics at /metrics'
+    )
+    .option(
       '--mcp',
       'Enable MCP server at /mcp endpoint'
     )
@@ -177,6 +181,7 @@ Environment Variables:
   MAILDEV_INCOMING_KEY  Path to the SMTP TLS private key
   MAILDEV_WEB_USER      Web auth username
   MAILDEV_WEB_PASS      Web auth password
+  MAILDEV_METRICS       Enable Prometheus metrics (default: false)
   MAILDEV_MAIL_DIRECTORY Directory for persisting emails
   MAILDEV_MAX_MESSAGE_SIZE Max accepted message size in bytes (default: 52428800)
   MAILDEV_MAX_EMAILS    Maximum emails to keep (0 = unlimited, the default)

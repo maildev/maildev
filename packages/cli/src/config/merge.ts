@@ -65,6 +65,7 @@ function cliOptionsToConfig(options: CLIOptions): PartialMailDevConfig {
   if (options.logMailContents !== undefined)
     config.logMailContents = options.logMailContents
   if (options.mcp !== undefined) config.mcp = options.mcp
+  if (options.metrics !== undefined) config.metrics = options.metrics
 
   // Auto-relay (can be boolean or string)
   if (options.autoRelay !== undefined) {

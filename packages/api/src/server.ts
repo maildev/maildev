@@ -31,6 +31,7 @@ import type {
   SummaryResponse,
 } from './types.js'
 import { VERSION } from './index.js'
+import { renderMetrics } from './metrics.js'
 
 const DEFAULT_PORT = 1080
 const DEFAULT_HOST = '0.0.0.0'
@@ -262,6 +263,22 @@ export class APIServer extends EventEmitter {
 
     // Health check (always available, even without auth)
     this.app.get(`${apiPath}/healthz`, async () => true)
+
+    if (this.options.metrics === true) {
+      const metricsPath = `${basePath.replace(/\/$/, '')}/metrics`
+      this.app.get(metricsPath, async (_request, reply) => {
+        let stored: number
+        try {
+          stored = await this.storage.count()
+        } catch {
+          return reply.status(503).send({ error: 'Metrics unavailable' })
+        }
+        return reply
+          .header('Cache-Control', 'no-store')
+          .type('text/plain; version=0.0.4; charset=utf-8')
+          .send(renderMetrics(stored, this.smtp?.getCounters()))
+      })
+    }
 
     // Config endpoint
     this.app.get(`${apiPath}/config`, async (): Promise<ConfigResponse> => {

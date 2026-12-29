@@ -16,12 +16,14 @@ describe('relay STARTTLS', () => {
   let upstreamPort: number
   // `session.secure` of every message the upstream server received
   let deliveries: boolean[]
+  let rejectDelivery: boolean
 
   beforeEach(async () => {
     mailDir = await mkdtemp(join(tmpdir(), 'maildev-relay-tls-'))
     storage = new MemoryStorage()
     await storage.initialize()
     deliveries = []
+    rejectDelivery = false
 
     // A plain-port relay that advertises STARTTLS, like a submission server on 587.
     upstream = new SMTPServerLib({
@@ -29,7 +31,7 @@ describe('relay STARTTLS', () => {
       logger: false,
       onData(stream, session, callback) {
         deliveries.push(session.secure)
-        stream.on('end', () => callback())
+        stream.on('end', () => callback(rejectDelivery ? new Error('Rejected by test server') : undefined))
         stream.resume()
       },
     })
@@ -67,6 +69,30 @@ describe('relay STARTTLS', () => {
     await send()
 
     expect(deliveries).toEqual([true])
+    expect(source.getCounters()).toEqual({ received: 1, relayed: 1, relayFailures: 0 })
+  })
+
+  it('counts failed auto-relay and successful manual retry separately', async () => {
+    source.setupRelay({ host: '127.0.0.1', port: upstreamPort, secure: false })
+    source.setAutoRelay({ enabled: true })
+    rejectDelivery = true
+    await send()
+    expect(source.getCounters()).toEqual({ received: 1, relayed: 0, relayFailures: 1 })
+
+    rejectDelivery = false
+    const [email] = await storage.getAll()
+    await source.relayEmail(email!)
+    expect(source.getCounters()).toEqual({ received: 1, relayed: 1, relayFailures: 1 })
+  })
+
+  it('does not count a filtered message as a failed delivery', async () => {
+    source.setupRelay({ host: '127.0.0.1', port: upstreamPort, secure: false })
+    source.setAutoRelay({ enabled: true, rules: [{ deny: '*' }] })
+
+    await send()
+
+    expect(deliveries).toEqual([])
+    expect(source.getCounters()).toEqual({ received: 1, relayed: 0, relayFailures: 0 })
   })
 
   it('stays on cleartext with ignoreTLS even when the server offers STARTTLS', async () => {

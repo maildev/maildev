@@ -57,6 +57,7 @@ export const DEFAULT_CONFIG: MailDevConfig = {
   logMailContents: false,
 
   // v3 features (off by default for compatibility)
+  metrics: false,
   mcp: false,
 }
 

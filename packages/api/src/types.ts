@@ -31,6 +31,8 @@ export interface APIServerOptions {
   cors?: CorsConfig
   /** Enable logging */
   logger?: boolean
+  /** Serve Prometheus metrics under the configured base path (default: false). */
+  metrics?: boolean
   /** MCP server configuration */
   mcp?: MCPConfig
 }

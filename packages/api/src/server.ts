@@ -14,6 +14,7 @@ import cors from '@fastify/cors'
 import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { EventEmitter } from 'node:events'
+import { Readable } from 'node:stream'
 import { Server as SocketServer } from 'socket.io'
 import { Server as MCPServer } from '@modelcontextprotocol/sdk/server/index.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
@@ -58,6 +59,17 @@ function parsePositiveInt(value: string | undefined): number | undefined {
 
   const parsed = Number.parseInt(value, 10)
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : undefined
+}
+
+// Preserve the array response without building a single JSON string for the
+// whole mailbox. Readable.from pulls the next chunk as the client drains it.
+function* serializeEmails(emails: Email[], start: number, end: number) {
+  yield '['
+  for (let i = start; i < end; i++) {
+    if (i !== start) yield ','
+    yield JSON.stringify(emails[i])
+  }
+  yield ']'
 }
 
 /**
@@ -310,8 +322,13 @@ export class APIServer extends EventEmitter {
       }
     })
 
+    // Fastify's automatic HEAD handler would drain the entire response stream.
+    this.app.head(`${apiPath}/email`, async (_request, reply) => {
+      return reply.type('application/json; charset=utf-8').send()
+    })
+
     // Get all emails
-    this.app.get(`${apiPath}/email`, async (request: FastifyRequest) => {
+    this.app.get(`${apiPath}/email`, async (request: FastifyRequest, reply) => {
       const query = request.query as Record<string, string>
       const { skip, limit, sort, ...filterQuery } = query
       const skipCount = parsePositiveInt(skip) ?? 0
@@ -337,9 +354,10 @@ export class APIServer extends EventEmitter {
 
       // Apply pagination. No implicit limit here: this endpoint predates
       // /email/summary and callers rely on getting the whole inbox back.
-      return limitCount === undefined
-        ? result.slice(skipCount)
-        : result.slice(skipCount, skipCount + limitCount)
+      const end =
+        limitCount === undefined ? result.length : Math.min(result.length, skipCount + limitCount)
+      const body = Readable.from(serializeEmails(result, skipCount, end), { objectMode: false })
+      return reply.type('application/json; charset=utf-8').send(body)
     })
 
     // Get single email

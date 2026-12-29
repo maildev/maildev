@@ -107,3 +107,39 @@ jobs:
             packages/*/src/**/*.generated.test.ts
             packages/*/src/**/*.generated.test.tsx
           retention-days: 7
+
+  # Measures the jobs above, also when one of them failed. Holds a token that can
+  # only read, uses the scripts from the base branch and runs nothing from the PR.
+  metrics:
+    needs: [plan, generate, verify]
+    if: ${{ !cancelled() && needs.plan.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+          sparse-checkout: .github
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: '*-${{ github.run_attempt }}'
+          path: data
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node .github/scripts/test-gen/metrics.mjs --run "$GITHUB_RUN_ID" --data data >> "$GITHUB_STEP_SUMMARY"
+          node .github/scripts/test-gen/metrics.mjs >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test-gen-metrics-${{ github.run_attempt }}
+          path: metrics.json
+          # The longest that GitHub allows for a public repository.
+          retention-days: 90

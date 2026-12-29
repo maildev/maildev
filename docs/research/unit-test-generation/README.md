@@ -98,9 +98,35 @@ node .github/scripts/test-gen/plan.mjs --base origin/main    # what this branch 
 LLM_API_KEY=... node .github/scripts/test-gen/generate.mjs
 node .github/scripts/test-gen/verify.mjs
 node --test .github/scripts/test-gen/verify.test.mjs         # proves that verify rejects bad tests
+node .github/scripts/test-gen/metrics.mjs                    # metrics of all runs so far
 ```
 
-In CI, add the label `generate-tests` to a pull request. The [workflow](../../../.github/workflows/test-gen.yml) uses the `LLM_API_KEY` secret of the `ci-healer` environment and attaches the accepted files to the run. It does not commit anything. It works only after this branch is merged, because the job with the key takes its scripts from the base branch.
+In CI, add the label `generate-tests` to a pull request. The [workflow](../../../.github/workflows/unit-test-gen.yml) uses the `LLM_API_KEY` secret of the `ci-healer` environment and attaches the accepted files to the run. It does not commit anything. It works only after this branch is merged, because the job with the key takes its scripts from the base branch.
+
+### Metrics
+
+The last job of the workflow, [`metrics.mjs`](../../../.github/scripts/test-gen/metrics.mjs), measures every run for [issue 4](https://github.com/FreakeyPlays/agentic-pipeline/issues/4). It writes two tables to the run summary: this run, and all runs so far. The numbers are kept as an artifact for 90 days, the longest GitHub allows here. It does not count its own time.
+
+The issue describes a pipeline that repairs code. This one writes tests, so three metrics need a different meaning:
+
+| Metric in issue 4     | What we measure here                                                                                                                                                                                                       |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pipeline duration     | Start of the run to the end of its last job                                                                                                                                                                                |
+| Job duration          | Time per job. The time spent waiting for the model is listed separately.                                                                                                                                                   |
+| Time to repair        | **Time from gap to checked test:** end of the plan job to end of the verify job, if at least one file was accepted                                                                                                         |
+| Repair success rate   | **Generation success rate:** accepted test files, out of all planned files                                                                                                                                                 |
+| Repair attempts       | Not measured. There is always one attempt per file.                                                                                                                                                                        |
+| Regression rate       | Generated files that pass alone but make the tests of the changed code fail. Verify rejects them.                                                                                                                          |
+| Pipeline success rate | Runs in which every job finished without an error. A run that rejects all tests still counts as a success.                                                                                                                 |
+| Runner time           | Sum of all job times                                                                                                                                                                                                       |
+| Pipeline cost         | Started minutes per job at the [list price](https://docs.github.com/en/billing/reference/actions-runner-pricing) of $0.006, in euros. **We pay nothing**, because the repository is public. Model tokens are not included. |
+| Token usage           | Input and output tokens, also for replies that could not be used                                                                                                                                                           |
+
+It also reports how many tests were kept, disputed, flaky or weak, and how many mutants were caught before and after. Those say whether the tests are any good, which none of the metrics above do.
+
+The regression rate has a blind spot: only test files that import the changed code are run together with the new file.
+
+`metrics.mjs` also works on your machine. Timings need no login, test results need `gh auth login`. With `--workflow ci.yml` it shows the timings of the normal CI.
 
 ## The trial
 

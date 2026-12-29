@@ -147,10 +147,14 @@ function mutate(directory, target, scratch) {
     })
   )
   const result = run(bin('stryker'), ['run', settings], { cwd: directory, timeout: 900000 })
-  if (!result.ok)
-    throw Error(
+  if (!result.ok) {
+    const error = Error(
       'Stryker failed: ' + /ERROR[\s\S]{0,800}/.exec(stripVTControlCharacters(result.output))
     )
+    // Stryker first runs the tests that import the changed code, without any mutant.
+    error.brokeSuite = result.output.includes('failed tests in the initial test run')
+    throw error
+  }
   const report = readJSON(out)
   const generated = relative(directory, join(root, target.testFile))
   const own = new Map()
@@ -222,6 +226,7 @@ export function verify(target, candidate, { runs = config.runs } = {}) {
     check('eslint', bin('eslint'), [path])
 
     const tests = repeatTests(directory, relative(directory, path), runs, scratch)
+    verdict.written = tests.length
     const unstable = tests.filter((t) => t.fails)
     const written = findTests(readFileSync(path, 'utf8'))
     const at = (line) => written.find(({ lines: [from, to] }) => from <= line && line <= to)
@@ -247,10 +252,12 @@ export function verify(target, candidate, { runs = config.runs } = {}) {
     }
 
     verdict.mutation = mutate(directory, target, scratch)
+    verdict.suite = 'passed'
     const { before, after } = verdict.mutation
     if (after === before) return finish('rejected', 'Catches no fault the existing tests miss')
     return finish('accepted', `Catches ${after - before} faults the existing tests miss`)
   } catch (error) {
+    if (error.brokeSuite) verdict.suite = 'failed'
     return finish('rejected', error.message)
   }
 }

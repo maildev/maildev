@@ -40,21 +40,20 @@ async function complete(prompt) {
   // Provider errors can echo the request, so only the status is reported.
   if (!response.ok) throw Error(`Model request failed (HTTP ${response.status})`)
   const { choices, usage } = await response.json()
-  if (choices[0].finish_reason === 'length') throw Error('Model output truncated')
+  // An unusable reply still used tokens, so its usage is kept.
+  if (choices[0].finish_reason === 'length') return { error: 'Model output truncated', usage }
   const code = /```(?:typescript|tsx?)\n([\s\S]*?)\n```/.exec(choices[0].message.content)?.[1]
-  if (!code) throw Error('Reply has no TypeScript code block')
+  if (!code) return { error: 'Reply has no TypeScript code block', usage }
   return { content: code + '\n', usage }
 }
 
 const { targets } = JSON.parse(readFileSync(options.plan, 'utf8'))
 const candidates = []
 for (const { testFile, prompt } of targets) {
-  try {
-    candidates.push({ testFile, model: model.id, ...(await complete(prompt)) })
-    console.log(`${testFile}: generated`)
-  } catch (error) {
-    candidates.push({ testFile, model: model.id, error: error.message })
-    console.log(`${testFile}: ${error.message}`)
-  }
+  const started = performance.now()
+  const reply = await complete(prompt).catch((error) => ({ error: error.message }))
+  const durationMs = Math.round(performance.now() - started)
+  candidates.push({ testFile, model: model.id, ...reply, durationMs })
+  console.log(`${testFile}: ${reply.error ?? 'generated'}`)
 }
 writeFileSync(options.out, JSON.stringify(candidates, null, 2))

@@ -1,1 +1,1 @@
-Moved to https://maildev.github.io/maildev/docs/quickstart/
+Moved to https://maildev.danfarrelly.com/docs/quickstart/

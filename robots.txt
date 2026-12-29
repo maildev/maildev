@@ -7,4 +7,4 @@ Disallow: /layouts/
 Disallow: /data/
 Disallow: /scripts/
 
-Sitemap: https://maildev.github.io/maildev/sitemap.xml
+Sitemap: https://maildev.danfarrelly.com/sitemap.xml

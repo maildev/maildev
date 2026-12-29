@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Source for the MailDev website (https://maildev.github.io/maildev/)",
+  "description": "Source for the MailDev website (https://maildev.danfarrelly.com/)",
   "scripts": {
     "build": "node scripts/build.mjs",
     "watch": "node scripts/build.mjs --watch",

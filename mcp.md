@@ -1,1 +1,1 @@
-Moved to https://maildev.github.io/maildev/docs/ai/mcp/
+Moved to https://maildev.danfarrelly.com/docs/ai/mcp/

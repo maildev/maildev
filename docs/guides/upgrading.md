@@ -1,5 +1,5 @@
 # Upgrading from 2.x to 3.0
-Source: https://maildev.github.io/maildev/docs/guides/upgrading/
+Source: https://maildev.danfarrelly.com/docs/guides/upgrading/
 Section: Guides
 
 Move a MailDev 2.x setup to 3.0 — what needs Node 20+, what changed for the CLI, the REST API, the programmatic API, and Docker, and what did not change at all.
@@ -34,10 +34,10 @@ My project uses MailDev 2.x. Upgrade it to MailDev 3.0.
 Read the official upgrade guide first — it is the source of truth for every
 change below, and consult it again before any edit it covers:
 
-https://maildev.github.io/maildev/docs/guides/upgrading.md
+https://maildev.danfarrelly.com/docs/guides/upgrading.md
 
 If you cannot fetch URLs, run this and read the file it writes:
-curl -fsSL https://maildev.github.io/maildev/docs/guides/upgrading.md -o /tmp/maildev-upgrade.md
+curl -fsSL https://maildev.danfarrelly.com/docs/guides/upgrading.md -o /tmp/maildev-upgrade.md
 
 What to sweep:
 
@@ -83,9 +83,9 @@ anything you could not verify.
 :::tip
 Once the project is on 3.0, the same agent can read the inbox itself: start
 MailDev with `--mcp` and connect the agent to the
-[MCP server](https://maildev.github.io/maildev/docs/ai/mcp/). "Did the signup email arrive?" becomes a step the
+[MCP server](https://maildev.danfarrelly.com/docs/ai/mcp/). "Did the signup email arrive?" becomes a step the
 agent does instead of one you do — the
-[Claude Code walkthrough](https://maildev.github.io/maildev/docs/ai/claude-code/) shows the full loop.
+[Claude Code walkthrough](https://maildev.danfarrelly.com/docs/ai/claude-code/) shows the full loop.
 :::
 
 ## Install the new version
@@ -116,7 +116,7 @@ docker pull maildev/maildev
 
 `latest` tracks the 3.0 line. If your Compose file pins a tag, move it from
 `2.x.y` to `3.0.0` — or better, leave it unpinned and read the
-[Docker guide](https://maildev.github.io/maildev/docs/guides/docker/) on the health check and volume mounting.
+[Docker guide](https://maildev.danfarrelly.com/docs/guides/docker/) on the health check and volume mounting.
 
 ### Verify
 
@@ -167,7 +167,7 @@ to `0.0.0.0`. If you used `--ip 127.0.0.1` to keep the UI off your network, add
 :::
 
 A few 2.x environment variables are gone — their flags still work, and a
-[configuration file](https://maildev.github.io/maildev/docs/reference/cli/) is the better
+[configuration file](https://maildev.danfarrelly.com/docs/reference/cli/) is the better
 home for them anyway, especially in Docker:
 
 | 2.x environment variable | In 3.0 |
@@ -184,7 +184,7 @@ Run `maildev init` to scaffold a configuration file with the common settings.
 | --- | --- | --- |
 | `--max-emails <count>` | `MAILDEV_MAX_EMAILS` | Cap the store; the oldest messages and their files are evicted |
 | `--max-message-size <bytes>` | `MAILDEV_MAX_MESSAGE_SIZE` | Reject larger messages. Default 50 MB; `0` disables |
-| `--mcp` | `MAILDEV_MCP` | Serve the [MCP endpoint](https://maildev.github.io/maildev/docs/ai/mcp/) at `/mcp` |
+| `--mcp` | `MAILDEV_MCP` | Serve the [MCP endpoint](https://maildev.danfarrelly.com/docs/ai/mcp/) at `/mcp` |
 | `--config <path>` | — | Load a specific configuration file |
 | `maildev init` | — | Scaffold a configuration file |
 
@@ -280,7 +280,7 @@ the email object shape unchanged:
 | `maildev.setAutoRelayMode(enabled, rules)` | `new MailDev({ autoRelay, autoRelayRules })` — set it at construction instead of mid-run |
 | — | `await smtp.markAllRead()` — new in 3.0 |
 
-The [programmatic API reference](https://maildev.github.io/maildev/docs/reference/node-api/) documents the full
+The [programmatic API reference](https://maildev.danfarrelly.com/docs/reference/node-api/) documents the full
 v3 surface, including the storage interface behind `servers.storage` and the
 underlying `@maildev/core`, `@maildev/smtp`, and `@maildev/api` packages if you
 want to compose your own server.
@@ -307,7 +307,7 @@ and 3.0 adds pagination, search, bulk delete, and mark-all-read:
 | `GET /healthz` | `GET /api/healthz` — update health checks that probe the old path |
 
 The full list, with the pagination and filtering parameters, is in the
-[REST API reference](https://maildev.github.io/maildev/docs/reference/rest-api/).
+[REST API reference](https://maildev.danfarrelly.com/docs/reference/rest-api/).
 
 Payload changes worth checking in any code that reads responses:
 
@@ -323,7 +323,7 @@ Payload changes worth checking in any code that reads responses:
 Migrating a test helper that polls `GET /email`? Point it at
 `GET /api/email/summary` with `limit` — it moves far less data than the full
 listing and gives you `total` and `unread` for free. The
-[CI guide](https://maildev.github.io/maildev/docs/guides/testing-in-ci/) is built around it.
+[CI guide](https://maildev.danfarrelly.com/docs/guides/testing-in-ci/) is built around it.
 :::
 
 ## Docker changes
@@ -338,7 +338,7 @@ flags after the image name — is unchanged. What moved:
   health check against 2.x's `/healthz`, retarget it.
 - **Rollback pin.** The last 2.x image is `maildev/maildev:2.2.1`.
 
-The [Docker guide](https://maildev.github.io/maildev/docs/guides/docker/) covers Compose, the volume mount for
+The [Docker guide](https://maildev.danfarrelly.com/docs/guides/docker/) covers Compose, the volume mount for
 `--mail-directory`, and the built-in health check in full.
 
 ## Rolling back

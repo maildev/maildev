@@ -1,5 +1,5 @@
 # REST API
-Source: https://maildev.github.io/maildev/docs/reference/rest-api/
+Source: https://maildev.danfarrelly.com/docs/reference/rest-api/
 Section: Reference
 
 The JSON API under /api for listing, reading, searching, downloading, relaying, and deleting mail — plus the Socket.IO events the web inbox uses for live updates.

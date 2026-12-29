@@ -1,5 +1,5 @@
 # CLI & configuration
-Source: https://maildev.github.io/maildev/docs/reference/cli/
+Source: https://maildev.danfarrelly.com/docs/reference/cli/
 Section: Reference
 
 Every MailDev command-line flag, environment variable, and configuration-file key, with defaults and precedence rules.
@@ -78,7 +78,7 @@ The default bind address `::` accepts both IPv6 and IPv4 connections on most
 systems. If a client resolves `localhost` to `::1` and cannot connect, bind
 explicitly with `--ip 0.0.0.0` or send to `127.0.0.1`.
 
-See [HTTPS & TLS](https://maildev.github.io/maildev/docs/guides/https/) for the certificate flags in context.
+See [HTTPS & TLS](https://maildev.danfarrelly.com/docs/guides/https/) for the certificate flags in context.
 
 ## Web UI, REST API, and MCP
 
@@ -102,7 +102,7 @@ health checks keep working.
 
 `--base-pathname /maildev` moves the UI, the API (`/maildev/api`), and the MCP
 endpoint (`/maildev/mcp`) under that prefix. That is what you want behind a
-reverse proxy — see [HTTPS & TLS](https://maildev.github.io/maildev/docs/guides/https/) for an nginx example,
+reverse proxy — see [HTTPS & TLS](https://maildev.danfarrelly.com/docs/guides/https/) for an nginx example,
 including the websocket headers the live inbox needs.
 
 ## Storage
@@ -137,7 +137,7 @@ from the UI and API, or automatically for everything it receives.
 
 With only the `--outgoing-*` flags set, nothing is forwarded until you ask for it —
 per message, from the UI or via
-[`POST /api/email/:id/relay`](https://maildev.github.io/maildev/docs/reference/rest-api/).
+[`POST /api/email/:id/relay`](https://maildev.danfarrelly.com/docs/reference/rest-api/).
 
 `--auto-relay` forwards everything as it arrives. Given an address
 (`--auto-relay you@example.com`) it rewrites the recipient, which is how you get
@@ -174,7 +174,7 @@ allow specific addresses, rather than the other way round.
 | --- | --- | --- | --- |
 | `--mcp` | `MAILDEV_MCP` | off | Serve the MCP endpoint at `/mcp` |
 
-See [the MCP guide](https://maildev.github.io/maildev/docs/ai/mcp/) for client configuration, and the standalone
+See [the MCP guide](https://maildev.danfarrelly.com/docs/ai/mcp/) for client configuration, and the standalone
 `maildev-mcp` stdio server for desktop AI tools.
 
 ## Logging

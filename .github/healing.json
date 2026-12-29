@@ -1,0 +1,7 @@
+{
+  "enabled": true,
+  "agentMode": "multi",
+  "maxAttempts": 1,
+  "maxModelCalls": 12,
+  "autoFix": true
+}

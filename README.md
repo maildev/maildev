@@ -17,7 +17,7 @@ Additionally we defined a folder structure. GitHub Workflows already have a pref
 
 ## Automatic repairs
 
-The [healing configuration](.github/agents/healing.json) on the PR base commit
+The [healing configuration](.github/healing.json) on the PR base commit
 controls the workflow. Store the SAIA key as the `LLM_API_KEY` secret in the
 `ci-healer` environment. When `enabled` is true, the workflow automatically
 commits policy-compliant patches to the PR branch. Set `enabled` to `false` to disable healing.
@@ -30,10 +30,50 @@ the next CI run on the repair commit can mark the PR as self-healed.
 `maxAttempts` limits consecutive repair commits per developer push (1–6,
 default 1). With 2, a failed first repair can trigger one more attempt with
 the new CI logs and the previous repair diff. A regular developer commit
-resets the counter. Each attempt can start one Pi session with up to six
-model calls. No changes, escalation or a provider error stops the chain
+resets the counter.
+No changes, escalation or a provider error stops the chain
 without a new commit. Manually rerunning an unchanged revision does not
 advance the commit counter.
+
+`maxModelCalls` sets the model calls one attempt may use, shared by the healer
+and all specialists (default 12). Any positive whole number works. The job still
+stops after five minutes, whatever the budget. In `multi` mode the last two calls
+are reserved for the healer, so a repair needs at least four.
+
+Set `agentMode` in [healing.json](.github/healing.json) to `single` (default)
+or `multi`. Only the multi-agent healer loads the official subagent extension
+from the verified Pi release. The healer chooses which specialists to consult and
+how many, one after another or in parallel. It must get at least one diagnosis before
+editing, weighs the advice itself and owns the patch. Specialists have read-only
+access and cannot delegate. Each receives the healer's question plus failure
+excerpts, the PR diff and any automatic fixes.
+
+The CI report extracts the output of the failed Turbo tasks, so passing packages
+cannot push the actual error out of the excerpt. If the healer reports a repair
+without editing a file, it is reminded once within the same call budget.
+Its first request and the reminder require a tool call (`tool_choice: required`), so
+it has to act instead of only describing a fix.
+
+The workflow does not pick specialists. It only checks the outcome: a repair
+without a prior diagnosis ends as `MISSING_DIAGNOSIS`, and a failed, empty or
+uncertain consultation ends as `SPECIALIST_FAILED`. Both need a human. There is no
+fallback to a single-agent repair.
+
+If the healer tries to edit before it has a diagnosis, the edit is blocked and its next
+request offers only the specialists. It still chooses which one.
+
+Small models can get stuck after a successful edit and repeat calls that fail. After
+two failed calls, or on its last available call, the healer is asked for its report in
+a clean conversation with only the evidence and its diff. This keeps a finished repair
+from being lost. The trace names unknown tools.
+
+Choose the model and thinking level in [settings.json](.github/pi/settings.json).
+The [provider catalog](.github/pi/models.json) defines available models.
+Edit [SYSTEM.md](.github/pi/SYSTEM.md) for the healer. Add specialists as
+Markdown files in [.github/pi/agents](.github/pi/agents) with unique `name`,
+`description` and `tools: read, ls, grep` in YAML frontmatter. Do not set `model`.
+Every agent must use the healer's model, and an override disables delegation.
+Only trusted base-branch definitions are loaded.
 
 With `autoFix` enabled, the first attempt installs project dependencies only
 for lint or formatting failures. ESLint and Prettier may produce the entire
@@ -41,9 +81,9 @@ patch. That commit counts as one attempt even when Pi was not called. Mixed
 failures also go to Pi, and retries go directly to Pi. Set `autoFix` to
 `false` for agent-only runs.
 
-Pi edits the PR checkout directly. It can read application TypeScript sources
-and edit only eligible files changed by the PR. The workflow skips Pi if the
-checkout contains a project-local `.pi` directory.
+Pi edits the PR checkout directly. It can read and search TypeScript sources, tests
+and tooling configuration, but edit only eligible application files changed by the PR.
+The workflow skips Pi if the checkout contains a project-local `.pi` directory.
 
 Only use this setup with trusted collaborators and dependencies. Project commands
 receive a limited environment without the model key, but they share the runner

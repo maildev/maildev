@@ -133,6 +133,7 @@ jobs:
           echo "$PI_SHA256  pi.tar.gz" | sha256sum --check
           tar -xzf pi.tar.gz
           echo "$RUNNER_TEMP/pi" >> "$GITHUB_PATH"
+          echo "PI_SUBAGENT=$RUNNER_TEMP/pi/examples/extensions/subagent" >> "$GITHUB_ENV"
 
       - name: Check out PR for repair
         uses: actions/checkout@v4

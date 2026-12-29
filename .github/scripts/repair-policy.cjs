@@ -11,6 +11,21 @@ function eligible(path) {
   )
 }
 
+// Agents may also read tests and tooling configuration as evidence, but never edit them.
+function readable(path) {
+  return (
+    /^packages\/[\w-]+\/(?:src|server)\/(?:[\w-]+\/)*[\w.-]+\.tsx?$/.test(path) ||
+    /^(?:packages\/[\w-]+\/)?(?:package\.json|tsconfig[\w.-]*\.json|(?:vite|vitest|eslint)\.config\.[cm]?[jt]s)$/.test(
+      path
+    ) ||
+    ['.prettierrc', '.prettierignore', 'turbo.json', 'pnpm-workspace.yaml'].includes(path)
+  )
+}
+
+function listable(path) {
+  return /^(?:\.|packages(?:\/[\w-]+(?:\/(?:src|server)(?:\/[\w-]+)*)?)?)$/.test(path)
+}
+
 function safePath(root, path, directory = false) {
   const file = join(root, path)
   const stat = statSync(file)
@@ -88,6 +103,8 @@ function source(directory, base, head) {
     validate,
     checkFiles: () => files.forEach(file),
     lastRepair: () => diff(head + '^', head, '--', ...files).slice(0, 8000),
+    // Call before Pi starts, while the checkout differs from head only by automatic fixes.
+    automaticDiff: () => diff(head, '--', ...files).slice(0, 8000),
     diff: () => diff(range, '--', ...files).slice(0, 16000),
   }
 }
@@ -146,4 +163,14 @@ function repairMessage(parent) {
   return { headline: 'fix(ci): repair failed checks', body: 'CI-Heal: ' + parent }
 }
 
-module.exports = { eligible, safePath, source, decide, repairMessage, repairHistory, maxAttempts }
+module.exports = {
+  eligible,
+  readable,
+  listable,
+  safePath,
+  source,
+  decide,
+  repairMessage,
+  repairHistory,
+  maxAttempts,
+}

@@ -1,4 +1,4 @@
-const { escapeHtml, readLog, formatLog } = require('./format-ci-logs.cjs')
+const { escapeHtml, readLog, failedOutput, formatLog } = require('./format-ci-logs.cjs')
 const { env } = require('node:process')
 const { writeFileSync } = require('node:fs')
 const { decide, repairHistory, maxAttempts } = require('./repair-policy.cjs')
@@ -31,7 +31,8 @@ function render(steps, status, sha, url) {
     const durationMs = outputs.durationMs ? Number(outputs.durationMs) : null
     const elapsed = durationMs == null ? '—' : (durationMs / 1000).toFixed(1) + 's'
     const failed = outcome === 'failure'
-    const log = outcome === 'skipped' ? '' : readLog(outputs.log)
+    const raw = outcome === 'skipped' ? '' : readLog(outputs.log)
+    const log = failed ? failedOutput(raw) : raw
     checks.push({
       id,
       name,
@@ -78,7 +79,7 @@ module.exports = async function report({ github, context, status, core }) {
       const { data: file } = await github.rest.repos.getContent({
         ...repo,
         ref: pr.base.sha,
-        path: '.github/agents/healing.json',
+        path: '.github/healing.json',
       })
       const baseConfig = JSON.parse(Buffer.from(file.content, 'base64').toString('utf8'))
       maxAttempts(baseConfig)
@@ -215,7 +216,7 @@ function healingReport(r, context) {
     if (e.event === 'tool.end')
       activity.push([
         attempt,
-        [e.tool, e.path].filter(Boolean).join(' '),
+        [e.tool, e.name, e.specialists?.join(', '), e.path].filter(Boolean).join(' '),
         e.status,
         duration(e.durationMs),
       ])
@@ -236,7 +237,7 @@ function healingReport(r, context) {
         [
           duration(r.durationMs),
           r.attempt + '/' + r.maxAttempts,
-          count(r.calls),
+          r.maxModelCalls ? count(r.calls) + '/' + count(r.maxModelCalls) : count(r.calls),
           count(r.tools),
           count(r.tokens),
         ],
@@ -244,6 +245,7 @@ function healingReport(r, context) {
     ),
     `Agent **${duration(r.agentMs)}**`,
     [
+      r.agentMode && 'Agent mode ' + literal(r.agentMode),
       r.model && 'Model ' + literal(r.model),
       r.thinking && 'Thinking ' + literal(r.thinking),
       'Auto-fix ' + (r.autoFix ? 'on' : 'off'),

@@ -4,7 +4,7 @@ import { join } from 'node:path'
 
 export const root = process.cwd()
 export const readJSON = (path) => JSON.parse(readFileSync(path, 'utf8'))
-export const config = readJSON(new URL('../../agents/test-gen.json', import.meta.url))
+export const config = readJSON(new URL('../../pi/test-gen.json', import.meta.url))
 export const bin = (name, directory = root) => join(directory, 'node_modules/.bin', name)
 
 // Project commands run code from the PR or from a model, so they never see the

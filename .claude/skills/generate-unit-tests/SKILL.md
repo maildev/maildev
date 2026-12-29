@@ -20,7 +20,7 @@ replace a script's verdict with your own.
    sentences and pass them as `PR_BODY`. In an unattended run, skip that file and
    report it.
 3. **Generate.** Start one fresh subagent per target. Give it
-   `.github/agents/test-writer.md`, the target's `prompt` and an empty directory
+   `.github/pi/test-writer.md`, the target's `prompt` and an empty directory
    to write to. Tell it to read nothing else. It must not see the implementation.
    For code that matters, start two on different models and verify both.
 4. **Verify.** Write `[{ "testFile", "model", "content" }]` to

@@ -13,7 +13,7 @@ const { values: options } = parseArgs({
     out: { type: 'string', default: 'candidates.json' },
   },
 })
-const agent = (name) => readFileSync(new URL('../../agents/' + name, import.meta.url), 'utf8')
+const agent = (name) => readFileSync(new URL('../../pi/' + name, import.meta.url), 'utf8')
 const config = JSON.parse(agent('test-gen.json'))
 const { baseUrl, models } = JSON.parse(agent('models.json')).providers[config.provider]
 const model = models.find((m) => m.id === config.model)

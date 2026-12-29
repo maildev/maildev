@@ -13,7 +13,7 @@ import type { Email } from '@maildev/core'
 const EMAIL_FETCH_LIMIT = 1000
 
 export interface MailDevClientOptions {
-  /** Base URL for the MailDev API (default: http://localhost:1080) */
+  /** MailDev URL, with or without a trailing `/api` (default: http://localhost:1080) */
   baseUrl?: string
   /** API key for authentication (optional) */
   apiKey?: string
@@ -38,12 +38,23 @@ export interface SearchOptions {
   limit?: number
 }
 
+/**
+ * Get the URL the REST routes live under from the configured base URL.
+ *
+ * MailDev serves them below `/api`. A base URL that already ends in it is kept.
+ */
+function resolveApiUrl(baseUrl: string): string {
+  return `${baseUrl.replace(/\/+$/, '').replace(/\/api$/, '')}/api`
+}
+
 export class MailDevClient {
   private baseUrl: string
+  private apiUrl: string
   private apiKey?: string
 
   constructor(options: MailDevClientOptions = {}) {
     this.baseUrl = options.baseUrl || process.env.MAILDEV_API_URL || 'http://localhost:1080'
+    this.apiUrl = resolveApiUrl(this.baseUrl)
     const apiKey = options.apiKey || process.env.MAILDEV_API_KEY
     if (apiKey) {
       this.apiKey = apiKey
@@ -56,9 +67,10 @@ export class MailDevClient {
   }
 
   private async fetch<T>(path: string, options: RequestInit = {}): Promise<T> {
-    const url = `${this.baseUrl}${path}`
+    const url = `${this.apiUrl}${path}`
     const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
+      // The API rejects a request that declares a JSON body and sends none
+      ...(options.body ? { 'Content-Type': 'application/json' } : {}),
       ...(options.headers as Record<string, string>),
     }
 
@@ -108,7 +120,7 @@ export class MailDevClient {
    * Get email HTML content
    */
   async getEmailHtml(id: string): Promise<string> {
-    const response = await fetch(`${this.baseUrl}/email/${id}/html`)
+    const response = await fetch(`${this.apiUrl}/email/${id}/html`)
     if (!response.ok) {
       throw new Error(`Failed to get email HTML: ${response.statusText}`)
     }
@@ -119,7 +131,7 @@ export class MailDevClient {
    * Get email source (raw .eml)
    */
   async getEmailSource(id: string): Promise<string> {
-    const response = await fetch(`${this.baseUrl}/email/${id}/source`)
+    const response = await fetch(`${this.apiUrl}/email/${id}/source`)
     if (!response.ok) {
       throw new Error(`Failed to get email source: ${response.statusText}`)
     }
@@ -244,7 +256,7 @@ export class MailDevClient {
    */
   async getAttachment(emailId: string, filename: string): Promise<Buffer> {
     const response = await fetch(
-      `${this.baseUrl}/email/${emailId}/attachment/${encodeURIComponent(filename)}`
+      `${this.apiUrl}/email/${emailId}/attachment/${encodeURIComponent(filename)}`
     )
     if (!response.ok) {
       throw new Error(`Failed to get attachment: ${response.statusText}`)

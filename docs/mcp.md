@@ -50,7 +50,7 @@ flags or environment variables:
 
 | Flag             | Env var            | Default                 | Description                       |
 | ---------------- | ------------------ | ----------------------- | --------------------------------- |
-| `-u, --url`      | `MAILDEV_API_URL`  | `http://localhost:1080` | MailDev REST API base URL         |
+| `-u, --url`      | `MAILDEV_API_URL`  | `http://localhost:1080` | MailDev URL, with or without `/api` |
 | `-k, --api-key`  | `MAILDEV_API_KEY`  | _(none)_                | API key, if authentication is on  |
 | _(none)_         | `MAILDEV_WEB_URL`  | derived from API URL    | Web UI base URL for email deep links |
 

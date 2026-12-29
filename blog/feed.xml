@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>MailDev blog</title>
+    <link>https://maildev.github.io/maildev/blog/</link>
+    <atom:link href="https://maildev.github.io/maildev/blog/feed.xml" rel="self" type="application/rss+xml" />
+    <description>Releases, guides, and notes from the MailDev project.</description>
+    <language>en</language>
+    <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
+    <item>
+      <title>MailDev 3.0: a new inbox for testing email</title>
+      <link>https://maildev.github.io/maildev/blog/maildev-3-0/</link>
+      <guid isPermaLink="true">https://maildev.github.io/maildev/blog/maildev-3-0/</guid>
+      <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Preview and search development email in the new inbox, or let your coding agent find the verification link while it tests signup.</description>
+      <content:encoded><![CDATA[<p>When a signup email goes missing in development, the first thing I want to know
+is whether the app sent it. That's why I started MailDev while working on a
+Django app. Point the app at a local SMTP server and open the message in a
+browser.</p>
+<p>With MailDev 3.0, you can find that message by subject or sender, preview it at
+phone or tablet width, or give a coding agent access to the inbox while it tests
+the signup flow.</p>
+<pre><code><span class="cmd">npx maildev@3 --ip 127.0.0.1 --web-ip 127.0.0.1</span></code></pre>
+<p>Use Node.js 20 or newer. Point your app's SMTP settings at <code>127.0.0.1:1025</code>
+and open <a href="http://127.0.0.1:1080" rel="noopener">the inbox</a>.</p>
+<p><img src="https://maildev.github.io/maildev/assets/img/screenshots/inbox-light.png" alt="MailDev 3.0 inbox showing a development email"></p>
+<p>The inbox was rebuilt in React as part of the TypeScript rewrite. Open the
+command palette with Cmd+K or Ctrl+K to navigate the inbox and run actions.
+If you already keep mail on disk with <code>--mail-directory</code>, 3.0 reloads those
+messages on startup. Set <code>--max-emails</code> to cap the inbox and remove the oldest
+messages and their files as new mail arrives.</p>
+<h2 id="test-a-signup-flow-with-mcp" tabindex="-1">Test a signup flow with MCP <a class="heading-anchor" href="#test-a-signup-flow-with-mcp" aria-hidden="true">#</a></h2>
+<p>Run MailDev with <code>--mcp</code> and point your coding agent at
+<code>http://127.0.0.1:1080/mcp</code>. The <a href="https://maildev.github.io/maildev/docs/ai/mcp/">MCP setup guide</a> shows how to
+connect your client. MailDev can find the message and return its contents. Your
+agent can use its browser tools to follow the link and check the result in your
+app.</p>
+<blockquote>
+<p>Register a fresh test account in the local app. Find its verification email in
+MailDev, open the link in the browser, and check that the app marks the
+account as verified.</p>
+</blockquote>
+<p>Use a local inbox with test mail. Connected agents can read message bodies and
+attachments and delete messages.</p>
+<h2 id="upgrading-from-2x" tabindex="-1">Upgrading from 2.x <a class="heading-anchor" href="#upgrading-from-2x" aria-hidden="true">#</a></h2>
+<ul>
+<li><strong>Node.js:</strong> 3.0 requires Node.js 20 or newer. The package ships as ESM, and
+the programmatic API uses async <code>start()</code> and <code>stop()</code> in place of
+<code>listen()</code> and <code>close()</code>.</li>
+<li><strong>REST and health checks:</strong> Add the <code>/api</code> prefix to existing URLs.
+For example, use <code>/api/email</code> and <code>/api/healthz</code>. For inbox polling,
+<code>/api/email/summary</code> returns paginated results without the message bodies.</li>
+<li><strong>Web listener:</strong> <code>--ip</code> binds SMTP. The web listener has its own
+<code>--web-ip</code> setting and defaults to <code>0.0.0.0</code>. If you used <code>--ip 127.0.0.1</code>
+to keep the inbox local, set <code>--web-ip 127.0.0.1</code> too.</li>
+<li><strong>Message size:</strong> SMTP rejects messages over 50 MiB by default. Set
+<code>--max-message-size</code> to a higher limit in bytes if your tests send larger
+messages.</li>
+</ul>
+<p>See the <a href="https://maildev.github.io/maildev/docs/guides/upgrading/">upgrade guide</a> for npm and Docker instructions,
+API changes, and how to roll back.</p>
+<p>Thanks to everyone who tested the release candidates and filed bugs. If a
+workflow regressed in 3.0, <a href="https://github.com/maildev/maildev/issues" rel="noopener">open an issue</a>
+with your version and the steps to reproduce it.</p>
+]]></content:encoded>
+    </item>
+  </channel>
+</rss>

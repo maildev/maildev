@@ -44,6 +44,9 @@ Key facts:
 ## Comparisons
 - [MailDev vs Mailcatcher](https://maildev.github.io/maildev/docs/vs/mailcatcher/): A factual comparison of MailDev and Mailcatcher, two open-source local SMTP catchers — runtime, install, web UI, API surface, relaying, and AI agent support.
 
+## Blog
+- [MailDev 3.0: a new inbox for testing email](https://maildev.github.io/maildev/blog/maildev-3-0/) (2026-12-23): Preview email at phone width, find messages by sender or subject, and test signup flows with MailDev's optional MCP server.
+
 ## Markdown mirrors
 Every documentation page above is also published as plain markdown at the same
 path with the trailing slash replaced by `.md` — for example

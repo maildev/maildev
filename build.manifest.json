@@ -3,6 +3,9 @@
   "files": [
     "404.html",
     "assets/js/site.js",
+    "blog/feed.xml",
+    "blog/index.html",
+    "blog/maildev-3-0/index.html",
     "docs.md",
     "docs/ai/claude-code.md",
     "docs/ai/claude-code/index.html",

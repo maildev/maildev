@@ -1,7 +1,8 @@
 # MailDev website
 
-Source for the MailDev site published at <https://maildev.github.io/maildev/> via
-GitHub Pages (this `gh-pages` branch).
+Source for the MailDev site published at <https://maildev.danfarrelly.com/> via
+GitHub Pages (this `gh-pages` branch). Manage the custom domain in the
+repository’s Pages settings. Keep the resulting `CNAME` file in the branch root.
 
 The landing page and the documentation are generated from `content/` by
 `scripts/build.mjs`, and **the generated HTML is committed**. GitHub Pages serves
@@ -88,9 +89,8 @@ being a draft.
 ## Authoring conventions
 
 - **Links are root-relative**: `[install](/docs/install/)`, `/assets/img/x.png`.
-  The build rewrites them to depth-correct relative paths at emit time, which is
-  why the site works both at `/maildev/` in production and at `/` under
-  `make serve`. Never hand-count `../`.
+  The build makes them relative to each page, except on the 404 page, which
+  can appear at any depth. Never hand-count `../`.
 - **Shell commands go in ` ```console ` fences, with no `$` prefix.** The prompt
   is rendered in CSS, so the copy button copies a runnable command.
 - **Everything else gets a real language tag** (` ```ts `, ` ```python `,

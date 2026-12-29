@@ -168,13 +168,12 @@ function createRenderer() {
   md.renderer.rules.table_open = () => '<div class="table-wrap"><table class="compare">\n'
   md.renderer.rules.table_close = () => '</table></div>\n'
 
-  // External links open in a new tab; internal ones are left alone so the
-  // root-relative -> relative rewrite in util.mjs can pick them up.
+  // Only mark links to other sites as external.
   const defaultLinkOpen = md.renderer.rules.link_open
     || ((tokens, idx, options, _env, self) => self.renderToken(tokens, idx, options))
   md.renderer.rules.link_open = (tokens, idx, options, env, self) => {
     const href = tokens[idx].attrGet('href') || ''
-    if (/^https?:\/\//.test(href) && !href.includes('maildev.github.io')) {
+    if (/^https?:\/\//.test(href) && !/^https?:\/\/maildev\.danfarrelly\.com(?:[/?#]|$)/i.test(href)) {
       tokens[idx].attrSet('rel', 'noopener')
     }
     return defaultLinkOpen(tokens, idx, options, env, self)

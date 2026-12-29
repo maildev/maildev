@@ -1,1 +1,1 @@
-Moved to https://maildev.github.io/maildev/docs/vs/mailcatcher/
+Moved to https://maildev.danfarrelly.com/docs/vs/mailcatcher/

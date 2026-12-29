@@ -36,10 +36,10 @@ My project uses MailDev 2.x. Upgrade it to MailDev 3.0.
 Read the official upgrade guide first — it is the source of truth for every
 change below, and consult it again before any edit it covers:
 
-https://maildev.github.io/maildev/docs/guides/upgrading.md
+https://maildev.danfarrelly.com/docs/guides/upgrading.md
 
 If you cannot fetch URLs, run this and read the file it writes:
-curl -fsSL https://maildev.github.io/maildev/docs/guides/upgrading.md -o /tmp/maildev-upgrade.md
+curl -fsSL https://maildev.danfarrelly.com/docs/guides/upgrading.md -o /tmp/maildev-upgrade.md
 
 What to sweep:
 

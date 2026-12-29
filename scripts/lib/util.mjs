@@ -23,12 +23,13 @@ export function prefixFor(outputPath) {
 
 /**
  * Rewrite root-relative URLs (`/docs/foo/`) into depth-correct relative URLs so
- * the site works both at https://maildev.github.io/maildev/ and under
- * `make serve` at http://localhost:8000/ without a basePath rebuild.
+ * the site can also be previewed under a subdirectory.
  *
  * Authors and layouts always write root-relative; nothing hand-counts `../`.
  */
 export function relativizeHtml(html, outputPath) {
+  // Pages serves the same 404 at any depth, so its links must stay root-relative.
+  if (outputPath === '404.html') return html
   const prefix = prefixFor(outputPath)
   return html.replace(
     /\b(href|src|content)="\/(?!\/)([^"]*)"/g,

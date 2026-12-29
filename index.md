@@ -1,1 +1,1 @@
-Moved to https://maildev.github.io/maildev/
+Moved to https://maildev.danfarrelly.com/

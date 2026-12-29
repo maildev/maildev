@@ -1,5 +1,5 @@
 # Programmatic API
-Source: https://maildev.github.io/maildev/docs/reference/node-api/
+Source: https://maildev.danfarrelly.com/docs/reference/node-api/
 Section: Reference
 
 Embed MailDev in a Node.js application or test suite: construct a server, listen for mail events, read and delete messages, and swap the storage backend.

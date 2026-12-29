@@ -138,10 +138,9 @@ Nothing else is planned; the generator is ready when there is something to say.
   `.github/workflows/site.yml` only verifies that committed output matches the
   generator; it does not deploy. If the setting is ever switched to "GitHub
   Actions", the site goes dark until a deploy workflow exists.
-- **Custom domain.** `data/site.json` has a documented `basePath` escape hatch
-  for it, currently unused. Internal links are emitted relative, so a CNAME
-  would not require rebuilding every page — only `baseUrl` changes, which
-  affects canonicals, OG tags, the sitemap, and `llms.txt`.
+- **Custom domain.** Keep `data/site.json`’s `baseUrl` in sync with the domain in
+  GitHub Pages settings. Rebuild after a change to update canonical URLs,
+  social metadata, the sitemap, the blog feed, and Markdown exports.
 - **Shiki is pinned exactly** (`3.13.0`, no caret). A minor bump can shift token
   boundaries and rewrite every code block in the repo. Treat an upgrade as its
   own commit.

@@ -5,18 +5,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <title>MailDev 3.0: a rewrite, and an inbox your agent can read — MailDev</title>
-    <meta name="description" content="MailDev 3.0 is a complete TypeScript rewrite with a new React inbox, a Fastify API, and a built-in MCP server so AI coding agents can read your development mail." />
+    <title>MailDev 3.0: a new inbox for testing email — MailDev</title>
+    <meta name="description" content="Preview email at phone width, find messages by sender or subject, and test signup flows with MailDev&#39;s optional MCP server." />
     <link rel="canonical" href="https://maildev.github.io/maildev/blog/maildev-3-0/" />
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="MailDev" />
-    <meta property="og:title" content="MailDev 3.0: a rewrite, and an inbox your agent can read" />
-    <meta property="og:description" content="MailDev 3.0 is a complete TypeScript rewrite with a new React inbox, a Fastify API, and a built-in MCP server so AI coding agents can read your development mail." />
+    <meta property="og:title" content="MailDev 3.0: a new inbox for testing email" />
+    <meta property="og:description" content="Preview email at phone width, find messages by sender or subject, and test signup flows with MailDev&#39;s optional MCP server." />
     <meta property="og:url" content="https://maildev.github.io/maildev/blog/maildev-3-0/" />
     <meta property="og:image" content="https://maildev.github.io/maildev/assets/img/og.png?v=2" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="MailDev 3.0: a rewrite, and an inbox your agent can read" />
-    <meta name="twitter:description" content="MailDev 3.0 is a complete TypeScript rewrite with a new React inbox, a Fastify API, and a built-in MCP server so AI coding agents can read your development mail." />
+    <meta name="twitter:title" content="MailDev 3.0: a new inbox for testing email" />
+    <meta name="twitter:description" content="Preview email at phone width, find messages by sender or subject, and test signup flows with MailDev&#39;s optional MCP server." />
     <meta name="twitter:image" content="https://maildev.github.io/maildev/assets/img/og.png?v=2" />
 
     <link rel="icon" type="image/svg+xml" href="../../icon.svg" />
@@ -31,8 +31,8 @@
       {
         "@context": "https://schema.org",
         "@type": "BlogPosting",
-        "headline": "MailDev 3.0: a rewrite, and an inbox your agent can read",
-        "description": "MailDev 3.0 is a complete TypeScript rewrite with a new React inbox, a Fastify API, and a built-in MCP server so AI coding agents can read your development mail.",
+        "headline": "MailDev 3.0: a new inbox for testing email",
+        "description": "Preview email at phone width, find messages by sender or subject, and test signup flows with MailDev's optional MCP server.",
         "datePublished": "2026-12-23",
         "author": {
           "@type": "Organization",
@@ -81,72 +81,62 @@
     <main>
       <article class="container narrow article article-page">
         <a class="back-link" href="../../blog/">← All posts</a>
-        <h1>MailDev 3.0: a rewrite, and an inbox your agent can read</h1>
+        <h1>MailDev 3.0: a new inbox for testing email</h1>
         <p class="post-meta">
           <time datetime="2026-12-23">December 23, 2026</time>
           <span class="sep" aria-hidden="true">·</span>2 min read
           <span class="sep" aria-hidden="true">·</span>MailDev
         </p>
-        <p class="lead">MailDev 3.0 is a complete TypeScript rewrite with a new React inbox, a Fastify API, and a built-in MCP server so AI coding agents can read your development mail.</p>
-<p>MailDev has caught development email for over a decade. Version 3.0, released
-in September, rebuilds the inbox in React, adds a typed Node.js API, and lets
-coding agents read development mail through MCP.</p>
-<h2 id="what-changed" tabindex="-1">What changed <a class="heading-anchor" href="#what-changed" aria-hidden="true">#</a></h2>
-<p><strong>A complete TypeScript rewrite.</strong> The project is now a pnpm monorepo of focused
-packages behind the same <code>maildev</code> CLI. MailDev ships TypeScript declarations
-for its options and return values when you
-<a href="../../docs/reference/node-api/">embed it in a test suite</a>.</p>
-<p><strong>A new inbox.</strong> The web UI is a React application: searchable, keyboard-driven
-via a command palette, with a
-<a href="../../docs/web-ui/">responsive preview</a> that renders your HTML at phone and tablet
-widths, and a toggle for light and dark themes.</p>
-<p><strong>A Fastify API.</strong> The <a href="../../docs/reference/rest-api/">REST API</a> now lives under
-<code>/api</code> and supports paginated inbox summaries, search, bulk deletion, and
-marking every message as read. Container health checks can use the
-unauthenticated <code>/api/healthz</code> endpoint.</p>
-<p><strong>Storage that survives a restart.</strong> With <code>--mail-directory</code> set, MailDev saves
-mail to disk and restores it on startup. Set <code>--max-emails</code> to cap the inbox
-and remove the oldest messages and their files as new mail arrives.</p>
-<h2 id="the-mcp-server" tabindex="-1">The MCP server <a class="heading-anchor" href="#the-mcp-server" aria-hidden="true">#</a></h2>
-<p>MailDev 3.0 has a built-in <a href="../../docs/ai/mcp/">Model Context Protocol server</a>.
-To try it locally, bind both listeners to loopback:</p>
-<pre><code><span class="cmd">maildev --mcp --ip 127.0.0.1 --web-ip 127.0.0.1</span></code></pre>
-<p>Connect your coding agent to <code>http://localhost:1080/mcp</code> using the
-<a href="../../docs/ai/mcp/">setup instructions for your client</a>. It can search the inbox,
-read messages, retrieve attachments, and delete mail between test runs.</p>
-<p>That lets an agent test flows that depend on email, including signup
-confirmation, password resets, magic links, and invitations. For example:</p>
+        <p class="lead">Preview email at phone width, find messages by sender or subject, and test signup flows with MailDev&#39;s optional MCP server.</p>
+<p>When a signup email goes missing in development, the first thing I want to know
+is whether the app sent it. That's why I started MailDev while working on a
+Django app. Point the app at a local SMTP server and open the message in a
+browser.</p>
+<p>With MailDev 3.0, you can find that message by subject or sender, preview it at
+phone or tablet width, or give a coding agent access to the inbox while it tests
+the signup flow.</p>
+<pre><code><span class="cmd">npx maildev@3 --ip 127.0.0.1 --web-ip 127.0.0.1</span></code></pre>
+<p>Use Node.js 20 or newer. Point your app's SMTP settings at <code>127.0.0.1:1025</code>
+and open <a href="http://127.0.0.1:1080" rel="noopener">the inbox</a>.</p>
+<p><img src="../../assets/img/screenshots/inbox-light.png" alt="MailDev 3.0 inbox showing a development email"></p>
+<p>The inbox was rebuilt in React as part of the TypeScript rewrite. Open the
+command palette with Cmd+K or Ctrl+K to navigate the inbox and run actions.
+If you already keep mail on disk with <code>--mail-directory</code>, 3.0 reloads those
+messages on startup. Set <code>--max-emails</code> to cap the inbox and remove the oldest
+messages and their files as new mail arrives.</p>
+<h2 id="test-a-signup-flow-with-mcp" tabindex="-1">Test a signup flow with MCP <a class="heading-anchor" href="#test-a-signup-flow-with-mcp" aria-hidden="true">#</a></h2>
+<p>Run MailDev with <code>--mcp</code> and point your coding agent at
+<code>http://127.0.0.1:1080/mcp</code>. The <a href="../../docs/ai/mcp/">MCP setup guide</a> shows how to
+connect your client. MailDev can find the message and return its contents. Your
+agent can use its browser tools to follow the link and check the result in your
+app.</p>
 <blockquote>
-<p>Clear the MailDev inbox, then register <code>alice@test.com</code> and confirm the
-verification link actually verifies her account.</p>
+<p>Register a fresh test account in the local app. Find its verification email in
+MailDev, open the link in the browser, and check that the app marks the
+account as verified.</p>
 </blockquote>
-<p>The <a href="../../docs/ai/claude-code/">Claude Code walkthrough</a> shows the full test flow.</p>
-<div class="callout callout-warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg><div>
-<p>The MCP server gives connected agents access to message bodies and attachments.
-Use it with a local development inbox containing test mail.</p>
-</div></div>
+<p>Use a local inbox with test mail. Connected agents can read message bodies and
+attachments and delete messages.</p>
 <h2 id="upgrading-from-2x" tabindex="-1">Upgrading from 2.x <a class="heading-anchor" href="#upgrading-from-2x" aria-hidden="true">#</a></h2>
-<p>The familiar ports and CLI flags carry over. Check the
-<a href="../../docs/guides/upgrading/">upgrade guide</a> for changes to environment variables,
-web binding, and the default message size limit. MailDev 3.0 requires Node.js
-20 or newer and ships as ESM. If you embed MailDev in a test suite, the
-<a href="../../docs/reference/node-api/">programmatic API</a> now uses promises. If your tests
-call REST endpoints directly, update them to use the <code>/api</code> prefix.</p>
-<pre><code><span class="cmd">npm install -g maildev@3</span></code></pre>
-<p>If you need to roll back, run <code>npm install -g maildev@2</code> or pin the 2.x
-Docker tag your project used before upgrading. If you run into a regression,
-please <a href="https://github.com/maildev/maildev/issues" rel="noopener">open an issue</a> with the
-version and steps to reproduce it.</p>
-<h2 id="docs" tabindex="-1">Docs <a class="heading-anchor" href="#docs" aria-hidden="true">#</a></h2>
-<p>This site now carries the full documentation: <a href="../../docs/install/">installing</a>,
-<a href="../../docs/guides/docker/">Docker</a>, <a href="../../docs/guides/https/">HTTPS</a>,
-<a href="../../docs/guides/testing-in-ci/">testing in CI</a>, framework guides for
-<a href="../../docs/integrations/nodemailer/">Nodemailer</a>,
-<a href="../../docs/integrations/django/">Django</a>, <a href="../../docs/integrations/rails/">Rails</a>, and
-<a href="../../docs/integrations/laravel/">Laravel</a>, plus the
-<a href="../../docs/reference/cli/">CLI</a> and <a href="../../docs/reference/rest-api/">REST API</a> references.</p>
-<p>MailDev is MIT licensed and always will be. Thanks to everyone who filed issues
-against the release candidates.</p>
+<ul>
+<li><strong>Node.js:</strong> 3.0 requires Node.js 20 or newer. The package ships as ESM, and
+the programmatic API uses async <code>start()</code> and <code>stop()</code> in place of
+<code>listen()</code> and <code>close()</code>.</li>
+<li><strong>REST and health checks:</strong> Add the <code>/api</code> prefix to existing URLs.
+For example, use <code>/api/email</code> and <code>/api/healthz</code>. For inbox polling,
+<code>/api/email/summary</code> returns paginated results without the message bodies.</li>
+<li><strong>Web listener:</strong> <code>--ip</code> binds SMTP. The web listener has its own
+<code>--web-ip</code> setting and defaults to <code>0.0.0.0</code>. If you used <code>--ip 127.0.0.1</code>
+to keep the inbox local, set <code>--web-ip 127.0.0.1</code> too.</li>
+<li><strong>Message size:</strong> SMTP rejects messages over 50 MiB by default. Set
+<code>--max-message-size</code> to a higher limit in bytes if your tests send larger
+messages.</li>
+</ul>
+<p>See the <a href="../../docs/guides/upgrading/">upgrade guide</a> for npm and Docker instructions,
+API changes, and how to roll back.</p>
+<p>Thanks to everyone who tested the release candidates and filed bugs. If a
+workflow regressed in 3.0, <a href="https://github.com/maildev/maildev/issues" rel="noopener">open an issue</a>
+with your version and the steps to reproduce it.</p>
 
       </article>
     </main>

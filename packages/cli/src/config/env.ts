@@ -63,6 +63,7 @@ const BOOLEAN_VARS = new Set([
   'MAILDEV_INCOMING_SECURE',
   'MAILDEV_OUTGOING_SECURE',
   'MAILDEV_OUTGOING_IGNORE_TLS',
+  'MAILDEV_DISABLE_RELAY_TO_ORIGINAL',
   'MAILDEV_HTTPS',
   'MAILDEV_DISABLE_WEB',
   'MAILDEV_MCP',
@@ -154,6 +155,7 @@ function envVarToConfigKey(envVar: string): keyof PartialMailDevConfig | null {
     silent: 'silent',
     mcp: 'mcp',
     outgoingIgnoreTls: 'outgoingIgnoreTls',
+    disableRelayToOriginal: 'disableRelayToOriginal',
   }
 
   return mapping[camelCase] || null

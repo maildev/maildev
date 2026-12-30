@@ -60,6 +60,7 @@ Usage: maildev [options]
 | `--outgoing-pass <password>`     | `MAILDEV_OUTGOING_PASS`    | SMTP password for outgoing mail                                                           |
 | `--outgoing-secure`              | `MAILDEV_OUTGOING_SECURE`  | Use TLS from the start of the relay connection                                            |
 | `--outgoing-ignore-tls`          | `MAILDEV_OUTGOING_IGNORE_TLS` | Skip STARTTLS on plaintext relay connections                                           |
+| `--disable-relay-to-original`    | `MAILDEV_DISABLE_RELAY_TO_ORIGINAL` | Reject relay to the original recipients. Relay to a chosen address stays available |
 | `--auto-relay [email]`           | `MAILDEV_AUTO_RELAY`       | Use auto-relay mode. Optional relay email address                                         |
 | `--auto-relay-rules <file>`      | `MAILDEV_AUTO_RELAY_RULES` | Filter rules for auto relay mode                                                          |
 | `--web-user <user>`              | `MAILDEV_WEB_USER`         | HTTP user for GUI                                                                         |

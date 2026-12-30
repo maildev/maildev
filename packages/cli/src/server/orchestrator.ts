@@ -175,6 +175,9 @@ export class Orchestrator {
       if (this.config.mcp) {
         apiOptions.mcp = { enabled: true }
       }
+      if (this.config.disableRelayToOriginal) {
+        apiOptions.disableRelayToOriginal = true
+      }
       this.api = createAPIServer(apiOptions)
 
       await this.api.registerPlugins()

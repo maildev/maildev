@@ -368,7 +368,7 @@ export function useCommands(): Command[] {
     ]
 
     // Add relay command if outgoing is enabled
-    if (config?.isOutgoingEnabled && selectedEmailId) {
+    if (config?.isOutgoingEnabled && config.relayToOriginalEnabled !== false && selectedEmailId) {
       commands.push({
         id: 'relay-email',
         title: 'Relay email',

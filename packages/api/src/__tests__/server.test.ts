@@ -1200,4 +1200,58 @@ describe('APIServer', () => {
       expect(response.headers['mcp-session-id']).toBeDefined()
     })
   })
+
+  describe('relay to original recipients', () => {
+    const email = {
+      id: 'mail-1',
+      time: new Date(),
+      from: [{ address: 'sender@example.com', name: 'Sender' }],
+      to: [{ address: 'customer@example.com', name: 'Customer' }],
+      subject: 'Invoice',
+      text: 'hello',
+      html: '<p>hello</p>',
+      headers: {},
+      envelope: {
+        from: { address: 'sender@example.com', args: false },
+        to: [{ address: 'customer@example.com', args: false }],
+        host: 'localhost',
+        remoteAddress: '127.0.0.1',
+      },
+      source: '',
+      read: false,
+    } satisfies Email
+
+    it('rejects relay without an address when relay to original is disabled', async () => {
+      const relayEmail = vi.fn()
+      server = createAPIServer({
+        storage,
+        port: 0,
+        disableRelayToOriginal: true,
+        smtp: {
+          isRelayEnabled: () => true,
+          getRelayHost: () => 'smtp.example.com',
+          getEmail: async () => email,
+          relayEmail,
+          on: () => undefined,
+          off: () => undefined,
+        } as unknown as SMTPServer,
+      })
+      await server.start()
+
+      const blocked = await server.server.inject({
+        method: 'POST',
+        url: '/api/email/mail-1/relay',
+      })
+      expect(blocked.statusCode).toBe(403)
+      expect(relayEmail).not.toHaveBeenCalled()
+
+      const allowed = await server.server.inject({
+        method: 'POST',
+        url: '/api/email/mail-1/relay/tester@example.com',
+      })
+      expect(allowed.statusCode).toBe(200)
+      expect(relayEmail).toHaveBeenCalledOnce()
+      expect(relayEmail.mock.calls[0]?.[0].to).toEqual([{ address: 'tester@example.com' }])
+    })
+  })
 })

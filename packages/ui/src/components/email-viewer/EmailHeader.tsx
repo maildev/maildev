@@ -234,6 +234,7 @@ export function EmailHeader({ email }: EmailHeaderProps) {
               {showRelayMenu && (
                 <div className="absolute right-0 top-full z-50 mt-1 w-64 rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--card))] py-1 shadow-lg">
                   {/* Relay to original */}
+                  {config?.relayToOriginalEnabled !== false && (
                   <button
                     onClick={handleRelayToOriginal}
                     disabled={relayMutation.isPending}
@@ -249,6 +250,7 @@ export function EmailHeader({ email }: EmailHeaderProps) {
                     </svg>
                     <span>Relay to original recipients</span>
                   </button>
+                  )}
 
                   {/* Relay to custom address */}
                   {!showCustomRelayInput ? (

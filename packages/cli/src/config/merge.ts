@@ -56,6 +56,7 @@ function cliOptionsToConfig(options: CLIOptions): PartialMailDevConfig {
 
   // Boolean options
   if (options.incomingSecure !== undefined) config.incomingSecure = options.incomingSecure
+  if (options.incomingStarttls !== undefined) config.incomingStarttls = options.incomingStarttls
   if (options.disableWeb !== undefined) config.disableWeb = options.disableWeb
   if (options.https !== undefined) config.https = options.https
   if (options.outgoingSecure !== undefined) config.outgoingSecure = options.outgoingSecure

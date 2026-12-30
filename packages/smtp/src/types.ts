@@ -30,6 +30,12 @@ export interface SMTPServerOptions {
   /** SMTP extensions to hide */
   hideExtensions?: HideableExtension[]
   /**
+   * Advertise STARTTLS in EHLO. Off by default. Requires a certificate and key;
+   * implicit TLS (`secure`) already encrypts the connection, so it does not
+   * advertise STARTTLS.
+   */
+  incomingStarttls?: boolean
+  /**
    * Maximum accepted message size in bytes. Larger messages are rejected
    * before being stored. Advertised via the SMTP SIZE extension. 0 or
    * undefined disables the limit.

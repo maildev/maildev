@@ -522,7 +522,7 @@ export class SMTPServer extends EventEmitter {
       secure: this.options.secure || false,
       onData: this.handleDataStream.bind(this),
       logger: false,
-      hideSTARTTLS: true,
+      hideSTARTTLS: !this.shouldAdvertiseStarttls(),
       disabledCommands: ['AUTH'] as string[],
       // The client hostname is never used, and without a network the lookup
       // stalls every connection before the greeting (#104).
@@ -548,7 +548,7 @@ export class SMTPServer extends EventEmitter {
     // Configure authentication
     if (this.options.auth) {
       config.onAuth = createAuthCallback(this.options.auth)
-      config.disabledCommands = this.options.secure ? [] : ['STARTTLS']
+      config.disabledCommands = this.options.secure || this.shouldAdvertiseStarttls() ? [] : ['STARTTLS']
     }
 
     // Hide extensions
@@ -558,6 +558,19 @@ export class SMTPServer extends EventEmitter {
     }
 
     return config
+  }
+
+  /**
+   * STARTTLS is advertised only when explicitly enabled and a TLS context exists.
+   * Implicit TLS already encrypts the session, so it keeps STARTTLS hidden.
+   */
+  private shouldAdvertiseStarttls(): boolean {
+    return (
+      this.options.incomingStarttls === true &&
+      !this.options.secure &&
+      Boolean(this.options.certPath) &&
+      Boolean(this.options.keyPath)
+    )
   }
 
   /**

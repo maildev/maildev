@@ -61,6 +61,7 @@ const NUMBER_VARS = new Set([
  */
 const BOOLEAN_VARS = new Set([
   'MAILDEV_INCOMING_SECURE',
+  'MAILDEV_INCOMING_STARTTLS',
   'MAILDEV_OUTGOING_SECURE',
   'MAILDEV_OUTGOING_IGNORE_TLS',
   'MAILDEV_HTTPS',
@@ -147,6 +148,7 @@ function envVarToConfigKey(envVar: string): keyof PartialMailDevConfig | null {
     smtpPort: 'smtp',
     webPort: 'web',
     incomingSecure: 'incomingSecure',
+    incomingStarttls: 'incomingStarttls',
     outgoingSecure: 'outgoingSecure',
     https: 'https',
     disableWeb: 'disableWeb',

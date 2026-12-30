@@ -113,6 +113,15 @@ describe('validateConfig', () => {
   })
 
   describe('TLS validation', () => {
+    it('should require cert when incomingStarttls is enabled', () => {
+      const config = createConfig({ incomingStarttls: true })
+      const result = validateConfig(config)
+      expect(result.valid).toBe(false)
+      expect(result.errors.map((error) => error.field)).toEqual(
+        expect.arrayContaining(['incomingCert', 'incomingKey'])
+      )
+    })
+
     it('should require cert when incomingSecure is enabled', () => {
       const config = createConfig({ incomingSecure: true })
       const result = validateConfig(config)

@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import { calculateBcc } from '@maildev/core'
 import { parseEmailBuffer } from '../parser.js'
 
 it('generates plain text for HTML-only mail', async () => {
@@ -122,4 +123,24 @@ describe('parseEmailBuffer replyTo', () => {
     expect(parsed.replyTo).toBeUndefined()
     expect(parsed.inReplyTo).toBeUndefined()
   })
+})
+
+it('keeps visible group members out of calculated Bcc', async () => {
+  const parsed = await parseEmailBuffer(
+    'To: Team: Alice <alice@example.com>, Bob <bob@example.com>;\r\nCc: Review: carol@example.com;\r\n\r\nHi'
+  )
+  const envelope = ['alice@example.com', 'bob@example.com', 'carol@example.com', 'blind@example.com']
+
+  expect(calculateBcc(envelope, parsed.to ?? [], parsed.cc)).toEqual([{ address: 'blind@example.com', name: '' }])
+  expect(parsed.to).toEqual([
+    { address: 'alice@example.com', name: 'Alice' },
+    { address: 'bob@example.com', name: 'Bob' },
+  ])
+  expect(parsed.cc).toEqual([{ address: 'carol@example.com', name: '' }])
+})
+
+it('keeps the name of an empty group', async () => {
+  const parsed = await parseEmailBuffer('To: undisclosed-recipients:;\r\n\r\nHi')
+
+  expect(parsed.to).toEqual([{ address: '', name: 'undisclosed-recipients' }])
 })

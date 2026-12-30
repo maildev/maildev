@@ -99,10 +99,13 @@ function transformAddressObject(
     return undefined
   }
 
-  return addressObj.value.map((addr: EmailAddress) => ({
-    address: addr.address || '',
-    name: addr.name || '',
-  }))
+  // Keep an empty group ("undisclosed-recipients:;") so its name is still shown
+  return addressObj.value
+    .flatMap((addr: EmailAddress) => (addr.group?.length ? addr.group : [addr]))
+    .map((addr) => ({
+      address: addr.address || '',
+      name: addr.name || '',
+    }))
 }
 
 /**
@@ -111,23 +114,11 @@ function transformAddressObject(
 function transformAddressField(
   addressField: AddressObject | AddressObject[] | undefined
 ): Address[] | undefined {
-  if (!addressField) {
-    return undefined
-  }
-
   if (Array.isArray(addressField)) {
-    return addressField.flatMap((obj: AddressObject) =>
-      obj.value.map((addr: EmailAddress) => ({
-        address: addr.address || '',
-        name: addr.name || '',
-      }))
-    )
+    return addressField.flatMap((obj) => transformAddressObject(obj) ?? [])
   }
 
-  return addressField.value.map((addr: EmailAddress) => ({
-    address: addr.address || '',
-    name: addr.name || '',
-  }))
+  return transformAddressObject(addressField)
 }
 
 /**

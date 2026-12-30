@@ -115,6 +115,14 @@ export interface MailDevConfig {
   incomingKey?: string
 
   /**
+   * Advertise STARTTLS in EHLO. Off by default. Requires incomingCert and
+   * incomingKey, and has no effect when incomingSecure is enabled.
+   * CLI: --incoming-starttls
+   * Env: MAILDEV_INCOMING_STARTTLS
+   */
+  incomingStarttls?: boolean
+
+  /**
    * SMTP extensions to hide
    * CLI: --hide-extensions <list>
    * Comma-separated: STARTTLS,PIPELINING,8BITMIME,SMTPUTF8
@@ -320,6 +328,7 @@ export interface CLIOptions {
   incomingSecure?: boolean
   incomingCert?: string
   incomingKey?: string
+  incomingStarttls?: boolean
   hideExtensions?: string
   maxMessageSize?: string
   web?: string

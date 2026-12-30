@@ -58,6 +58,14 @@ describe('resolveConfig', () => {
     expect(config.web).toBe(5080)
   })
 
+  it('loads the incoming STARTTLS flag from the environment', async () => {
+    process.env.MAILDEV_INCOMING_STARTTLS = 'true'
+
+    const { config } = await resolveConfig()
+
+    expect(config.incomingStarttls).toBe(true)
+  })
+
   it('loads incoming SMTP TLS certificate and key paths from the environment', async () => {
     process.env.MAILDEV_INCOMING_SECURE = 'true'
     process.env.MAILDEV_INCOMING_CERT = '/config/maildev.crt'

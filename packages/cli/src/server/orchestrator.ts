@@ -81,6 +81,9 @@ export class Orchestrator {
     if (this.config.incomingKey) {
       smtpOptions.keyPath = this.config.incomingKey
     }
+    if (this.config.incomingStarttls !== undefined) {
+      smtpOptions.incomingStarttls = this.config.incomingStarttls
+    }
     const smtpAuth = this.getSmtpAuth()
     if (smtpAuth) {
       smtpOptions.auth = smtpAuth

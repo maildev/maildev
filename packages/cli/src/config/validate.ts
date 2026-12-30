@@ -85,6 +85,21 @@ export function validateConfig(config: MailDevConfig): ValidationResult {
   }
 
   // Validate TLS configuration
+  if (config.incomingStarttls && !config.incomingSecure) {
+    if (!config.incomingCert) {
+      errors.push({
+        field: 'incomingCert',
+        message: 'incomingCert is required when incomingStarttls is enabled',
+      })
+    }
+    if (!config.incomingKey) {
+      errors.push({
+        field: 'incomingKey',
+        message: 'incomingKey is required when incomingStarttls is enabled',
+      })
+    }
+  }
+
   if (config.incomingSecure) {
     if (!config.incomingCert) {
       errors.push({

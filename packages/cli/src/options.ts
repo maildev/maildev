@@ -46,6 +46,10 @@ export function configureOptions(program: Command): void {
       'Path to TLS key for SMTP'
     )
     .option(
+      '--incoming-starttls',
+      'Advertise STARTTLS in EHLO (requires --incoming-cert and --incoming-key)'
+    )
+    .option(
       '--hide-extensions <extensions>',
       'Comma-separated SMTP extensions to hide (STARTTLS,PIPELINING,8BITMIME,SMTPUTF8)'
     )

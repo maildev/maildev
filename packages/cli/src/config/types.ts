@@ -232,6 +232,14 @@ export interface MailDevConfig {
   outgoingIgnoreTls?: boolean
 
   /**
+   * Reject manual relay to the original recipients. Relay to a chosen
+   * address stays available.
+   * CLI: --disable-relay-to-original
+   * Env: MAILDEV_DISABLE_RELAY_TO_ORIGINAL
+   */
+  disableRelayToOriginal?: boolean
+
+  /**
    * Enable auto-relay mode
    * CLI: --auto-relay [email]
    * If email provided, all emails relay to that address
@@ -337,6 +345,7 @@ export interface CLIOptions {
   outgoingPass?: string
   outgoingSecure?: boolean
   outgoingIgnoreTls?: boolean
+  disableRelayToOriginal?: boolean
   autoRelay?: boolean | string
   autoRelayRules?: string
   mailDirectory?: string

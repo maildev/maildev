@@ -33,6 +33,11 @@ export interface APIServerOptions {
   logger?: boolean
   /** MCP server configuration */
   mcp?: MCPConfig
+  /**
+   * Reject POST /email/:id/relay when no relay-to address is given.
+   * Relay to an explicit address stays available.
+   */
+  disableRelayToOriginal?: boolean
 }
 
 /**
@@ -132,6 +137,8 @@ export interface ConfigResponse {
   smtpPort?: number | undefined
   isOutgoingEnabled: boolean
   outgoingHost: string | null | undefined
+  /** False when relay to the original recipients is disabled */
+  relayToOriginalEnabled?: boolean
 }
 
 /**

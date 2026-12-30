@@ -8,6 +8,7 @@ export interface ConfigResponse {
   smtpPort?: number
   isOutgoingEnabled: boolean
   outgoingHost?: string | null
+  relayToOriginalEnabled?: boolean
 }
 
 /**

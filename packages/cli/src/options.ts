@@ -118,6 +118,10 @@ export function configureOptions(program: Command): void {
       'Skip STARTTLS on plaintext relays (can expose credentials). Has no effect with --outgoing-secure'
     )
     .option(
+      '--disable-relay-to-original',
+      'Keep relay to a chosen address, but reject relay to the original recipients'
+    )
+    .option(
       '--auto-relay [email]',
       'Enable auto-relay mode (optionally specify recipient email)'
     )

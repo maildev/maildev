@@ -270,6 +270,7 @@ export class APIServer extends EventEmitter {
         smtpPort: this.smtp ? 1025 : undefined, // TODO: Get actual port from SMTP server
         isOutgoingEnabled: this.smtp?.isRelayEnabled() ?? false,
         outgoingHost: this.smtp?.getRelayHost() ?? null,
+        relayToOriginalEnabled: this.options.disableRelayToOriginal !== true,
       }
     })
 
@@ -568,6 +569,12 @@ export class APIServer extends EventEmitter {
 
           // Get the email
           const email = await this.smtp.getEmail(id)
+
+          if (!relayTo && this.options.disableRelayToOriginal) {
+            return reply.status(403).send({
+              error: 'Relay to the original recipients is disabled',
+            })
+          }
 
           // Override recipient if specified
           if (relayTo) {

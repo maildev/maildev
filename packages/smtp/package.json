@@ -42,6 +42,7 @@
     "@maildev/core": "workspace:*",
     "smtp-server": "^3.23.1",
     "nodemailer": "^11.1.0",
+    "libmime": "^5.6.5",
     "mailparser": "^3.15.9",
     "dompurify": "^3.5.2",
     "jsdom": "^28.1.0",

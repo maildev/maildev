@@ -18,6 +18,58 @@ describe('parseEmailBuffer priority', () => {
   })
 })
 
+describe('parseEmailBuffer headers', () => {
+  const parseHeaders = async (...lines: string[]) => {
+    const parsed = await parseEmailBuffer([...lines, '', 'hello'].join('\r\n'))
+    return Object.fromEntries(parsed.headers ?? [])
+  }
+
+  it('keeps the headers that mailparser returns as objects', async () => {
+    expect(
+      await parseHeaders(
+        'From: Angelo Pappas <angelo.pappas@fbi.gov>',
+        'To: Johnny Utah <johnny.utah@fbi.gov>, Bodhi <bodhi@example.com>',
+        'Subject: The ex-presidents are surfers',
+        'Date: Mon, 05 Jan 2026 19:02:09 +0000',
+        'Content-Type: text/plain; charset=utf-8',
+        'List-Unsubscribe: <https://example.com/unsubscribe/1>, <mailto:off@example.com>',
+        'List-Unsubscribe-Post: List-Unsubscribe=One-Click'
+      )
+    ).toMatchObject({
+      from: 'Angelo Pappas <angelo.pappas@fbi.gov>',
+      to: 'Johnny Utah <johnny.utah@fbi.gov>, Bodhi <bodhi@example.com>',
+      subject: 'The ex-presidents are surfers',
+      date: 'Mon, 05 Jan 2026 19:02:09 +0000',
+      'content-type': 'text/plain; charset=utf-8',
+      'list-unsubscribe': '<https://example.com/unsubscribe/1>, <mailto:off@example.com>',
+      'list-unsubscribe-post': 'List-Unsubscribe=One-Click',
+    })
+  })
+
+  it('unfolds long headers and decodes encoded words and UTF-8', async () => {
+    const headers = await parseHeaders(
+      'From: =?UTF-8?Q?J=C3=B6rg?= <joerg@example.com>',
+      'Cc: Zoë <zoe@example.com>',
+      'Content-Type: text/plain;',
+      ' charset=utf-8'
+    )
+    expect(headers.from).toBe('Jörg <joerg@example.com>')
+    expect(headers.cc).toBe('Zoë <zoe@example.com>')
+    expect(headers['content-type']).toBe('text/plain; charset=utf-8')
+  })
+
+  it('returns every value of a repeated header', async () => {
+    const headers = await parseHeaders(
+      'DKIM-Signature: v=1; a=rsa-sha256; d=example.com; b=one',
+      'DKIM-Signature: v=1; a=ed25519-sha256; d=example.com; b=two'
+    )
+    expect(headers['dkim-signature']).toEqual([
+      'v=1; a=rsa-sha256; d=example.com; b=one',
+      'v=1; a=ed25519-sha256; d=example.com; b=two',
+    ])
+  })
+})
+
 describe('parseEmailBuffer attachment contentId', () => {
   it('stores the bare contentId stripped of the Content-ID angle brackets', async () => {
     const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><rect width="4" height="4"/></svg>')

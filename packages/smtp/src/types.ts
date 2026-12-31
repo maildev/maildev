@@ -46,6 +46,7 @@ export interface SMTPServerOptions {
  */
 export interface SMTPAuth {
   user: string
+  /** Plain text or a bcrypt hash */
   pass: string
 }
 

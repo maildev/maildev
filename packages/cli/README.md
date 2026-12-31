@@ -50,7 +50,7 @@ Usage: maildev [options]
 | `--https-key <file>`             | `MAILDEV_HTTPS_KEY`        | The file path to the ssl private key                                                      |
 | `--https-cert <file>`            | `MAILDEV_HTTPS_CERT`       | The file path to the ssl cert file                                                        |
 | `--incoming-user <user>`         | `MAILDEV_INCOMING_USER`    | SMTP user for incoming mail                                                               |
-| `--incoming-pass <pass>`         | `MAILDEV_INCOMING_PASS`    | SMTP password for incoming mail                                                           |
+| `--incoming-pass <pass>`         | `MAILDEV_INCOMING_PASS`    | SMTP password for incoming mail, as plain text or a bcrypt hash                           |
 | `--incoming-secure`              | `MAILDEV_INCOMING_SECURE`  | Use SMTP SSL for incoming emails                                                          |
 | `--incoming-cert <path>`         | `MAILDEV_INCOMING_CERT`    | Cert file location for incoming SSL                                                       |
 | `--incoming-key <path>`          | `MAILDEV_INCOMING_KEY`     | Key file location for incoming SSL                                                        |
@@ -91,6 +91,34 @@ maildev --max-emails 0        # keep everything (the default)
 Leaving the limit unset keeps everything. Be aware that memory use and the mail
 directory then grow with the inbox; with typical messages, 10,000 emails is
 around 150 MB of heap, so set a limit for long-running or high-volume use.
+
+## Hashed SMTP password
+
+`--incoming-pass` also accepts a bcrypt hash, so you don't have to store the
+password in plain text. Clients still log in with the password itself.
+
+Create a hash with `htpasswd`, which asks for the password, or with `npx`, which
+leaves the password in your shell history:
+
+```bash
+htpasswd -nBC 10 "" | tr -d ':'
+npx bcryptjs 'testpass' 10
+```
+
+Shells and Docker Compose try to expand the `$` characters in a hash, so write it
+like this:
+
+- In a shell or a Compose `env_file`, put the hash in single quotes.
+- In a Compose file, write every `$` as `$$`. Quotes don't help there.
+- In a file for `docker run --env-file`, write the hash without quotes.
+
+```bash
+maildev --incoming-user me --incoming-pass '$2y$10$HmJgDuAL75lKjsgW4X.iM.QFiNyBZlmOW0aRHliBL6IcPL7NNmmUm'
+```
+
+Only complete bcrypt hashes (`$2a$`, `$2b$` or `$2y$`) are recognized. Anything else,
+including an argon2 hash or a hash with extra quotes or missing escapes, is used as a
+plain-text password. bcrypt only checks the first 72 bytes of a password.
 
 ## Configuration File
 

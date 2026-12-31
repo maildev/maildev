@@ -110,6 +110,32 @@ directory
 
 **GET    /api/healthz** - Health check
 
+## Prometheus metrics
+
+Start MailDev with `--metrics` or `MAILDEV_METRICS=true` to expose a
+[Prometheus text endpoint](https://prometheus.io/docs/instrumenting/exposition_formats/)
+on the web server. The endpoint is off by default. It follows the web server's
+Basic Auth settings and base path. For example, with `--base-pathname /mail/`
+the scrape path is `/mail/metrics`. Without web authentication, anyone who can
+reach the web server can read the metrics.
+
+```sh
+curl http://localhost:1080/metrics
+```
+
+| Metric | Meaning |
+| --- | --- |
+| `maildev_emails_stored` | Current mailbox size in messages, including restored mail |
+| `maildev_uptime_seconds` | Uptime of the MailDev process in seconds |
+| `maildev_emails_received_total` | New messages received over SMTP, excluding restored mail |
+| `maildev_emails_relayed_total` | Successful manual and automatic relay deliveries |
+| `maildev_relay_failures_total` | Failed relay deliveries, excluding mail filtered out by relay rules |
+
+The three counters belong to the SMTP server instance and reset when it is
+recreated. Embedding the API without an SMTP server exposes only the two gauges.
+No metric includes addresses, subjects, message IDs or message bodies. A storage
+count failure returns HTTP 503 so a scraper can distinguish it from an empty mailbox.
+
 ## Bulk Delete
 
 The **POST /api/email/delete** endpoint deletes a specific set of emails in one

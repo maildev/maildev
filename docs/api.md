@@ -51,6 +51,7 @@ const maildev = new MailDev({
   webIp: '0.0.0.0',        // Web bind address (default: '0.0.0.0')
   disableWeb: false,       // Disable web interface
   basePathname: '/',       // Base path for web interface
+  metrics: false,          // Serve Prometheus metrics under the base path
 
   // Storage
   mailDirectory: '/tmp/maildev',  // Persist emails to disk (optional)

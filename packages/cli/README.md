@@ -69,6 +69,7 @@ Usage: maildev [options]
 | `--hide-extensions <extensions>` | `MAILDEV_HIDE_EXTENSIONS`  | Comma separated list of SMTP extensions to NOT advertise                                  |
 | `--max-message-size <bytes>`     | `MAILDEV_MAX_MESSAGE_SIZE` | Max accepted message size in bytes; larger messages are rejected. 0 disables (default: 52428800) |
 | `--mcp`                          | `MAILDEV_MCP`              | Enable MCP server for Claude integration                                                  |
+| `--metrics`                      | `MAILDEV_METRICS`          | Enable [Prometheus metrics](https://github.com/maildev/maildev/blob/main/docs/rest.md#prometheus-metrics) at `/metrics` (off by default) |
 | `--config <file>`                |                            | Path to configuration file                                                                |
 | `-v, --verbose`                  |                            | Enable verbose logging                                                                    |
 | `--silent`                       |                            | Disable all output                                                                        |

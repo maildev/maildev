@@ -200,6 +200,10 @@ export function validateConfig(config: MailDevConfig): ValidationResult {
     warnings.push('MCP is enabled but web interface is disabled - MCP requires the web server')
   }
 
+  if (config.disableWeb && config.metrics) {
+    warnings.push('Metrics require the web server, which is disabled')
+  }
+
   return {
     valid: errors.length === 0,
     errors,

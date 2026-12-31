@@ -62,6 +62,75 @@ describe('APIServer', () => {
     })
   })
 
+  describe('Prometheus metrics', () => {
+    it('does not register /metrics by default', async () => {
+      server = createAPIServer({ storage })
+      await server.registerPlugins()
+      expect((await server.server.inject('/metrics')).statusCode).toBe(404)
+    })
+
+    it('uses the base path and web auth, and reads the current count without loading messages', async () => {
+      server = createAPIServer({
+        storage,
+        metrics: true,
+        basePath: '/mail',
+        auth: { type: 'basic', user: 'admin', pass: 'secret' },
+      })
+      await server.registerPlugins()
+      const count = vi.spyOn(storage, 'count').mockResolvedValueOnce(3).mockResolvedValueOnce(0)
+      const list = vi.spyOn(storage, 'getAll')
+      const headers = { authorization: 'Basic ' + Buffer.from('admin:secret').toString('base64') }
+      const scrape = () => server.server.inject({ method: 'GET', url: '/mail/metrics', headers })
+
+      expect((await server.server.inject('/mail/api/healthz')).statusCode).toBe(200)
+      expect((await server.server.inject('/mail/metrics')).statusCode).toBe(401)
+      expect((await server.server.inject({ method: 'GET', url: '/metrics', headers })).statusCode).toBe(404)
+      expect(count).not.toHaveBeenCalled()
+
+      const response = await scrape()
+      expect(response.statusCode).toBe(200)
+      expect(response.headers['content-type']).toContain('text/plain; version=0.0.4')
+      expect(response.body).toContain('# TYPE maildev_emails_stored gauge\nmaildev_emails_stored 3\n')
+      expect(response.body).toMatch(/^maildev_uptime_seconds \d+(\.\d+)?$/m)
+      expect(response.body).not.toContain('maildev_emails_received_total')
+      expect((await scrape()).body).toContain('maildev_emails_stored 0\n')
+      expect(list).not.toHaveBeenCalled()
+    })
+
+    it('fails the scrape without returning private storage errors or a false zero', async () => {
+      server = createAPIServer({ storage, metrics: true, basePath: '/mail/' })
+      await server.registerPlugins()
+      vi.spyOn(storage, 'count').mockRejectedValueOnce(new Error('private mailbox path'))
+
+      const response = await server.server.inject('/mail/metrics')
+      expect(response.statusCode).toBe(503)
+      expect(response.body).not.toContain('private mailbox path')
+      expect(response.body).not.toContain('maildev_emails_stored')
+      expect((await server.server.inject('/mail/metrics')).statusCode).toBe(200)
+    })
+
+    it('exposes only aggregate SMTP counters and leaves scrapes idempotent', async () => {
+      const mailDir = await mkdtemp(join(tmpdir(), 'maildev-metrics-'))
+      try {
+        const smtp = new SMTPServer({ storage, mailDir })
+        vi.spyOn(smtp, 'getCounters').mockReturnValue({ received: 7, relayed: 3, relayFailures: 2 })
+        server = createAPIServer({ storage, smtp, metrics: true })
+        await server.registerPlugins()
+
+        for (let i = 0; i < 2; i++) {
+          const { body } = await server.server.inject('/metrics')
+          expect(body).toContain('# TYPE maildev_emails_received_total counter\nmaildev_emails_received_total 7\n')
+          expect(body).toContain('maildev_emails_relayed_total 3\n')
+          expect(body).toContain('maildev_relay_failures_total 2\n')
+          expect(body.trim().split('\n').filter((line) => !line.startsWith('#'))).toHaveLength(5)
+          expect(body.endsWith('\n')).toBe(true)
+        }
+      } finally {
+        await rm(mailDir, { recursive: true, force: true })
+      }
+    })
+  })
+
   describe('config endpoint', () => {
     it('should return config on GET /api/config', async () => {
       server = createAPIServer({ storage, port: 0 })

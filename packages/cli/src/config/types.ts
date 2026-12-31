@@ -289,6 +289,9 @@ export interface MailDevConfig {
 
   // === v3 New Options ===
 
+  /** Serve Prometheus metrics at /metrics (--metrics, MAILDEV_METRICS). */
+  metrics?: boolean
+
   /**
    * Enable MCP server at /mcp endpoint
    * CLI: --mcp
@@ -344,6 +347,7 @@ export interface CLIOptions {
   verbose?: boolean
   silent?: boolean
   logMailContents?: boolean
+  metrics?: boolean
   mcp?: boolean
   config?: string
 }

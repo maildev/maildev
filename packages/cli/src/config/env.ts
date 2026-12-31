@@ -65,6 +65,7 @@ const BOOLEAN_VARS = new Set([
   'MAILDEV_OUTGOING_IGNORE_TLS',
   'MAILDEV_HTTPS',
   'MAILDEV_DISABLE_WEB',
+  'MAILDEV_METRICS',
   'MAILDEV_MCP',
   'MAILDEV_VERBOSE',
   'MAILDEV_SILENT',
@@ -153,6 +154,7 @@ function envVarToConfigKey(envVar: string): keyof PartialMailDevConfig | null {
     verbose: 'verbose',
     silent: 'silent',
     mcp: 'mcp',
+    metrics: 'metrics',
     outgoingIgnoreTls: 'outgoingIgnoreTls',
   }
 

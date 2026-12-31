@@ -34,6 +34,15 @@ describe('resolveConfig', () => {
     expect(config.basePathname).toBe('/')
     expect(config.verbose).toBe(false)
     expect(config.mcp).toBe(false)
+    expect(config.metrics).toBe(false)
+  })
+
+  it('enables metrics explicitly and honors CLI precedence over the environment', async () => {
+    process.env.MAILDEV_METRICS = '1'
+    expect((await resolveConfig({})).config.metrics).toBe(true)
+    process.env.MAILDEV_METRICS = 'false'
+    expect((await resolveConfig({})).config.metrics).toBe(false)
+    expect((await resolveConfig({ metrics: true })).config.metrics).toBe(true)
   })
 
   it('should apply CLI options over defaults', async () => {

@@ -44,6 +44,7 @@ describe('loadMailsFromDirectory', () => {
     const emails = await storage.getAll()
     expect(emails).toHaveLength(1)
     expect(emails[0]?.id).toBe('abc12345')
+    expect(server.getCounters().received).toBe(0)
     expect(emails[0]?.subject).toBe('The ex-presidents are surfers')
   })
 

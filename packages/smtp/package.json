@@ -45,7 +45,8 @@
     "mailparser": "^3.15.9",
     "dompurify": "^3.5.2",
     "jsdom": "^28.1.0",
-    "wildstring": "^1.0.8"
+    "wildstring": "^1.0.8",
+    "bcryptjs": "^3.0.3"
   },
   "devDependencies": {
     "@types/jsdom": "^28.0.3",

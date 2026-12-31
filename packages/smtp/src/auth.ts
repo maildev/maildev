@@ -4,7 +4,12 @@
  * SMTP authentication callback handlers.
  */
 
+import { compare } from 'bcryptjs'
+
 import type { SMTPAuth } from './types.js'
+
+// Only a complete bcrypt hash is treated as one, so other passwords stay plain text
+const BCRYPT_HASH = /^\$2[aby]\$(0[4-9]|[12]\d|3[01])\$[./A-Za-z0-9]{53}$/
 
 /**
  * Authentication callback info from smtp-server
@@ -31,12 +36,15 @@ type AuthCallback = (error: Error | null, result?: { user: string }) => void
 /**
  * Create an authentication callback for smtp-server
  *
- * @param credentials - Username and password credentials
+ * @param credentials - Username and password credentials. The password may be
+ * plain text or a bcrypt hash of the password that clients send.
  * @returns Authentication callback function
  */
 export function createAuthCallback(
   credentials: SMTPAuth
 ): (auth: AuthInfo, session: AuthSession, callback: AuthCallback) => void {
+  const isHashed = BCRYPT_HASH.test(credentials.pass)
+
   return function onAuth(
     auth: AuthInfo,
     _session: AuthSession,
@@ -46,11 +54,19 @@ export function createAuthCallback(
       return callback(new Error('Username and password must be provided'))
     }
 
-    if (auth.username !== credentials.user || auth.password !== credentials.pass) {
-      return callback(new Error('Invalid username or password'))
+    const finish = (passwordMatches: boolean) => {
+      if (auth.username !== credentials.user || !passwordMatches) {
+        return callback(new Error('Invalid username or password'))
+      }
+
+      callback(null, { user: credentials.user })
     }
 
-    callback(null, { user: credentials.user })
+    if (!isHashed) {
+      return finish(auth.password === credentials.pass)
+    }
+
+    compare(auth.password, credentials.pass).then(finish, callback)
   }
 }
 

@@ -31,7 +31,7 @@ export function configureOptions(program: Command): void {
     )
     .option(
       '--incoming-pass <password>',
-      'SMTP authentication password'
+      'SMTP authentication password, as plain text or a bcrypt hash'
     )
     .option(
       '--incoming-secure',

@@ -58,7 +58,7 @@ const maildev = new MailDev({
 
   // Authentication
   incomingUser: 'user',    // SMTP auth username
-  incomingPass: 'pass',    // SMTP auth password
+  incomingPass: 'pass',    // SMTP auth password, as plain text or a bcrypt hash
   webUser: 'admin',        // Web UI username
   webPass: 'admin',        // Web UI password
 

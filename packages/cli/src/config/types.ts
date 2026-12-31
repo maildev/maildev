@@ -91,7 +91,7 @@ export interface MailDevConfig {
   incomingUser?: string
 
   /**
-   * SMTP authentication password
+   * SMTP authentication password, as plain text or a bcrypt hash
    * CLI: --incoming-pass <pass>
    */
   incomingPass?: string

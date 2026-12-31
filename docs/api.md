@@ -75,6 +75,7 @@ const maildev = new MailDev({
   verbose: false,
   silent: false,
   logMailContents: false,
+  logFormat: 'text',       // 'json' writes one JSON object per line
 
   // MCP (Claude integration)
   mcp: true,               // Enable MCP server at /mcp endpoint

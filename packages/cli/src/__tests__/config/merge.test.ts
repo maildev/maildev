@@ -197,6 +197,19 @@ describe('resolveConfig', () => {
     expect(config.outgoingIgnoreTls).toBe(true)
   })
 
+  it('should handle log format option', async () => {
+    const { config } = await resolveConfig({ logFormat: 'json' })
+
+    expect(config.logFormat).toBe('json')
+  })
+
+  it('should prefer the CLI log format over MAILDEV_LOG_FORMAT', async () => {
+    process.env.MAILDEV_LOG_FORMAT = 'json'
+
+    expect((await resolveConfig({})).config.logFormat).toBe('json')
+    expect((await resolveConfig({ logFormat: 'text' })).config.logFormat).toBe('text')
+  })
+
   it('should handle mail directory option', async () => {
     const { config } = await resolveConfig({
       mailDirectory: '/var/mail/test',

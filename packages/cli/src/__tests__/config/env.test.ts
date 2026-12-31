@@ -95,6 +95,11 @@ describe('loadEnvConfig', () => {
     expect(loadEnvConfig().outgoingIgnoreTls).toBe(false)
   })
 
+  it('should load MAILDEV_LOG_FORMAT', () => {
+    process.env.MAILDEV_LOG_FORMAT = 'json'
+    expect(loadEnvConfig().logFormat).toBe('json')
+  })
+
   it('should load MAILDEV_MAIL_DIRECTORY', () => {
     process.env.MAILDEV_MAIL_DIRECTORY = '/var/mail'
 

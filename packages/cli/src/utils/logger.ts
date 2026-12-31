@@ -4,11 +4,24 @@
  * Logging utility that respects verbose/silent configuration
  */
 
+import { format as formatMessage } from 'node:util'
+
 export type LogLevel = 'debug' | 'info' | 'warn' | 'error'
+
+/**
+ * Log output format: human-readable text, or one JSON object per line
+ */
+export type LogFormat = 'text' | 'json'
+
+/**
+ * Supported log formats
+ */
+export const LOG_FORMATS: readonly LogFormat[] = ['text', 'json']
 
 export interface LoggerOptions {
   verbose?: boolean
   silent?: boolean
+  format?: LogFormat
 }
 
 /**
@@ -49,10 +62,12 @@ function color(text: string, colorCode: keyof typeof COLORS): string {
 export class Logger {
   private verbose: boolean
   private silent: boolean
+  private format: LogFormat
 
   constructor(options: LoggerOptions = {}) {
     this.verbose = options.verbose ?? false
     this.silent = options.silent ?? false
+    this.format = options.format ?? 'text'
   }
 
   /**
@@ -61,6 +76,41 @@ export class Logger {
   configure(options: LoggerOptions): void {
     if (options.verbose !== undefined) this.verbose = options.verbose
     if (options.silent !== undefined) this.silent = options.silent
+    if (options.format !== undefined) this.format = options.format
+  }
+
+  /**
+   * Whether records are written as single-line JSON
+   */
+  private get json(): boolean {
+    return this.format === 'json'
+  }
+
+  /**
+   * Write one log record as a single line of JSON
+   *
+   * The message and its arguments are formatted like console.log formats
+   * them. Warnings and errors go to stderr, as in text mode.
+   */
+  private writeJson(
+    level: LogLevel,
+    message: string,
+    args: unknown[] = [],
+    fields: Record<string, unknown> = {}
+  ): void {
+    const line = JSON.stringify({
+      timestamp: new Date().toISOString(),
+      level,
+      message: args.length > 0 ? formatMessage(message, ...args) : message,
+      ...fields,
+    })
+    if (level === 'warn') {
+      console.warn(line)
+    } else if (level === 'error') {
+      console.error(line)
+    } else {
+      console.log(line)
+    }
   }
 
   /**
@@ -68,6 +118,7 @@ export class Logger {
    */
   debug(message: string, ...args: unknown[]): void {
     if (this.silent || !this.verbose) return
+    if (this.json) return this.writeJson('debug', message, args)
     console.log(color(`[debug] ${message}`, 'dim'), ...args)
   }
 
@@ -76,6 +127,11 @@ export class Logger {
    */
   info(message: string, ...args: unknown[]): void {
     if (this.silent) return
+    if (this.json) {
+      // An empty info() call is a blank spacer line in text mode
+      if (message === '' && args.length === 0) return
+      return this.writeJson('info', message, args)
+    }
     console.log(message, ...args)
   }
 
@@ -84,6 +140,7 @@ export class Logger {
    */
   success(message: string, ...args: unknown[]): void {
     if (this.silent) return
+    if (this.json) return this.writeJson('info', message, args)
     console.log(color(message, 'green'), ...args)
   }
 
@@ -92,6 +149,7 @@ export class Logger {
    */
   warn(message: string, ...args: unknown[]): void {
     if (this.silent) return
+    if (this.json) return this.writeJson('warn', message, args)
     console.warn(color(`Warning: ${message}`, 'yellow'), ...args)
   }
 
@@ -100,6 +158,7 @@ export class Logger {
    */
   error(message: string, ...args: unknown[]): void {
     if (this.silent) return
+    if (this.json) return this.writeJson('error', message, args)
     console.error(color(`Error: ${message}`, 'red'), ...args)
   }
 
@@ -108,6 +167,7 @@ export class Logger {
    */
   banner(lines: string[]): void {
     if (this.silent) return
+    if (this.json) return this.writeJson('info', lines.join('\n'))
     console.log()
     for (const line of lines) {
       console.log(line)
@@ -120,6 +180,7 @@ export class Logger {
    */
   keyValue(key: string, value: string): void {
     if (this.silent) return
+    if (this.json) return this.writeJson('info', `${key}: ${value}`)
     console.log(`  ${color(key + ':', 'cyan')} ${value}`)
   }
 
@@ -128,6 +189,9 @@ export class Logger {
    */
   email(from: string, to: string, subject: string): void {
     if (this.silent) return
+    if (this.json) {
+      return this.writeJson('info', `Received: ${from} -> ${to}`, [], { from, to, subject })
+    }
     const timestamp = new Date().toISOString().replace('T', ' ').split('.')[0] ?? ''
     console.log(
       `${color(timestamp, 'dim')} ${color('Received:', 'green')} ${from} -> ${to}`
@@ -140,6 +204,7 @@ export class Logger {
    */
   emailContents(email: unknown): void {
     if (this.silent) return
+    if (this.json) return this.writeJson('info', 'Email contents', [], { email })
     console.log(color('Email contents:', 'dim'))
     console.log(JSON.stringify(email, null, 2))
   }
